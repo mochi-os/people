@@ -8,6 +8,7 @@ const post = vi.fn()
 
 vi.mock('@mochi/web', () => ({
   getAppPath: () => '/people',
+  isDomainEntityRouting: () => false,
   requestHelpers: { post, get: vi.fn() },
 }))
 

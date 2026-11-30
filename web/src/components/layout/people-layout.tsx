@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useEffect, useMemo, useState } from 'react'
-import { useMatchRoute, useNavigate } from '@tanstack/react-router'
+import { useMatches, useMatchRoute, useNavigate } from '@tanstack/react-router'
 import { plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
@@ -19,8 +19,10 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   Button,
+  NotFoundError,
   useAuthStore,
   getErrorMessage,
+  isDomainEntityRouting,
   naturalCompare,
   toastAction,
   useFormat,
@@ -377,7 +379,30 @@ function RenameBookDialog({
   )
 }
 
+// The pages a host routed to a person can show: the root, which is that
+// person, and another person's page, both read through the person's own
+// actions. Every other page is the signed-in user's own (their profile
+// editor, invitations, books, contacts, groups), built on class actions no
+// such host answers.
+const PERSON_PAGES = new Set<string>([
+  '/_authenticated/',
+  '/_authenticated/$personId',
+])
+
+function DomainLayout() {
+  const page = useMatches({
+    select: (matches) => matches[matches.length - 1]?.routeId,
+  })
+  if (!page || !PERSON_PAGES.has(page)) return <NotFoundError />
+  return <AuthenticatedLayout />
+}
+
 export function PeopleLayout() {
+  // A host routed to a person serves that person's pages alone. The sidebar's
+  // profile, contacts, books, invitations and groups are the signed-in user's
+  // class actions, which no such host answers, so the page has no sidebar and
+  // asks for none of them.
+  if (isDomainEntityRouting()) return <DomainLayout />
   return (
     <SidebarProvider>
       <PeopleLayoutInner />

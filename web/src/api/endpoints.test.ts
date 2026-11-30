@@ -4,21 +4,33 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const routing = vi.hoisted(() => ({ app: '/people', domain: false }))
+const routing = vi.hoisted(() => ({
+  app: '/people',
+  domain: false,
+  base: '/',
+}))
 
 vi.mock('@mochi/web', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@mochi/web')>()),
   getAppPath: () => routing.app,
   isDomainEntityRouting: () => routing.domain,
+  // The router basepath: on a domain route, the route's own path.
+  getAppBasepath: () => (routing.domain ? routing.base : routing.app + '/'),
 }))
 
 // The builder reads the app path once, as the page loads. An empty app path
-// is either domain routing or a direct entity URL (/<entity>).
+// is a direct entity URL (/<entity>) in the shell. On a domain route core
+// names the app too, so the app path is /people there as well.
 type Endpoints = (typeof import('./endpoints'))['default']
 
-async function load(app: string, domain = false): Promise<Endpoints> {
+async function load(
+  app: string,
+  domain = false,
+  base = '/'
+): Promise<Endpoints> {
   routing.app = app
   routing.domain = domain
+  routing.base = base
   vi.resetModules()
   return (await import('./endpoints')).default
 }
@@ -26,6 +38,7 @@ async function load(app: string, domain = false): Promise<Endpoints> {
 afterEach(() => {
   routing.app = '/people'
   routing.domain = false
+  routing.base = '/'
 })
 
 describe('endpoints', () => {
@@ -58,6 +71,24 @@ describe('endpoints', () => {
   it("addresses a person's actions by the entity's own path under domain routing", async () => {
     const endpoints = await load('', true)
     expect(endpoints.person.information('p1')).toBe('/p1/-/information')
+  })
+
+  // THE POINT: core names the app on a domain route as everywhere else, so
+  // the app path there is /people, which on that host is a path of the routed
+  // person's and answers no action ("No action answers /people/-/contacts").
+  it('takes a domain route by its own path, not the app path core also names', async () => {
+    const endpoints = await load('/people', true)
+    expect(endpoints.contacts.list).toBe('contacts')
+    expect(endpoints.person.information('p1')).toBe('/p1/-/information')
+    expect(endpoints.person.asset('p1', 'avatar', '17')).toBe(
+      '/p1/-/avatar?v=17'
+    )
+  })
+
+  it("addresses a person under a domain route's path when the route is not the whole domain", async () => {
+    const endpoints = await load('/people', true, '/me/')
+    expect(endpoints.person.information('p1')).toBe('/me/p1/-/information')
+    expect(endpoints.contacts.list).toBe('/me/-/contacts')
   })
 
   it("builds a person's images with the version they carry", async () => {

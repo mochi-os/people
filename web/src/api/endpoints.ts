@@ -2,22 +2,34 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { getAppPath, isDomainEntityRouting, path, tryPath } from '@mochi/web'
+import {
+  getAppBasepath,
+  getAppPath,
+  isDomainEntityRouting,
+  path,
+  tryPath,
+} from '@mochi/web'
 
 // Class-level actions are addressed absolutely: on a profile URL
 // (/people/<entity>) the request layer's baseURL becomes /people/<entity>/-/,
-// and a relative "-/contacts" falls through to the SPA catch-all. Under domain
-// routing getAppPath() is empty and the baseURL already ends in "-/", so the
-// action is named relative to it. On a direct entity URL (/<entity>) the app
-// path is empty too, but only the app's own path reaches a class action, as
-// forums and feeds fall back to theirs.
-const app = getAppPath() || (isDomainEntityRouting() ? '' : '/people')
+// and a relative "-/contacts" falls through to the SPA catch-all. On a domain
+// route the prefix is the route's own path ("" for a whole-domain route such
+// as acunningham.org), tested first: core names the app there too, but
+// /people/... on that host is a path of the routed person's, which answers no
+// action. A host routed to a person answers that person's actions alone, so
+// the pages that ask for class actions are not shown there (PeopleLayout, the
+// index route). On a direct entity URL (/<entity>) core names the app as
+// well; a page that names none falls back to the app's own path, as forums
+// and feeds do.
+const app = isDomainEntityRouting()
+  ? getAppBasepath().replace(/\/$/, '')
+  : getAppPath() || '/people'
 const action = (name: string) => (app ? `${app}/-/${name}` : name) // path-ok: the app path and literal action names, no data
 
 // Entity-scoped actions name their own entity, so they are absolute and do not
-// depend on which entity the page happens to have been loaded under. Under
-// domain routing the app path is empty and the entity's own path addresses
-// them. The id goes in through path, as one encoded segment: it comes from the
+// depend on which entity the page happens to have been loaded under. On a
+// domain route the route's path and the entity's own path address them. The
+// id goes in through path, as one encoded segment: it comes from the
 // address or from another server, and one holding a `/`, `?` or `..` would
 // otherwise reach a different action. One that cannot be a segment throws.
 const person = (id: string, name: string) => app + path`/${id}/-/` + name

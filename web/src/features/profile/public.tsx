@@ -9,6 +9,7 @@ import {
   GeneralError,
   Skeleton,
   getErrorMessage,
+  isDomainEntityRouting,
   toastAction,
   usePageTitle,
 } from '@mochi/web'
@@ -184,8 +185,12 @@ export function PublicProfile({ fingerprint }: { fingerprint: string }) {
       bannerUrl={bannerUrl}
       accounts={data.accounts}
       history={data.history}
+      // Where the viewer stands, and the invitation, are the viewer's own
+      // class actions, which a host routed to a person does not answer.
       action={
-        identity && identity !== data.id ? <Connect person={data} /> : null
+        identity && identity !== data.id && !isDomainEntityRouting() ? (
+          <Connect person={data} />
+        ) : null
       }
     />
   )

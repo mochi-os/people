@@ -20,11 +20,13 @@ const calls = vi.hoisted(() => ({
   // The people whose standing the page asked for.
   asked: [] as string[],
   listed: vi.fn(),
+  domain: false,
 }))
 
 vi.mock('@mochi/web', async (original) => ({
   ...(await original<typeof import('@mochi/web')>()),
   shellNavigateExternal: (url: string) => calls.navigate(url),
+  isDomainEntityRouting: () => calls.domain,
 }))
 
 vi.mock('@/api/person', () => ({
@@ -86,6 +88,7 @@ beforeEach(() => {
   calls.standing = undefined
   calls.asked = []
   calls.listed = vi.fn()
+  calls.domain = false
 })
 
 describe('PublicProfile', () => {
@@ -298,6 +301,18 @@ describe('PublicProfile', () => {
     page()
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  // Where the viewer stands is a class action of the viewer's own, which a
+  // host routed to a person does not answer.
+  it('asks nothing of a signed-in visitor on a domain route, and offers nothing', async () => {
+    calls.identity = 'me'
+    calls.standing = nobody
+    calls.domain = true
+    page()
+    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(calls.asked).toEqual([])
   })
 
   it('offers nothing on the viewer’s own page', async () => {

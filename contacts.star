@@ -815,14 +815,19 @@ def contact_release(identity, row):
 		mochi.message.send({"from": identity, "to": person, "service": "friends", "event": "friend/cancel"})
 	invite_remove(identity, person)
 
-# contact_delete(identity, row): remove a contact. A friend contact ends the
-# friendship; a pending outgoing invite is cancelled.
-def contact_delete(identity, row):
+# contact_delete(identity, row, match="") -> bool: remove a contact. A friend
+# contact ends the friendship; a pending outgoing invite is cancelled. match,
+# the version a caller's precondition named, removes it only while it is still
+# at that version: the contact is deleted first, so one written since keeps
+# its card and nothing of it is released. Answers whether it was deleted.
+def contact_delete(identity, row, match=""):
+	if not mochi.db.execute("delete from contacts where id=? and identity=?" + (" and etag=?" if match else ""), row["id"], identity, *([match] if match else [])):
+		return False
 	contact_release(identity, row)
 	photo_delete(row)
-	mochi.db.execute("delete from contacts where id=? and identity=?", row["id"], identity)
 	book_touch(row["book"], row["id"], 1)
 	changes_prune(identity)
+	return True
 
 # changes_prune(identity): drop deletions older than the retention, and record
 # the newest pruned row as the identity's floor. A cursor below the floor may
@@ -1185,7 +1190,12 @@ def action_contact_delete(a):
 	if expected and expected != row["etag"]:
 		a.error.label(412, "errors.contact_changed")
 		return
-	contact_delete(identity, row)
+	if not contact_delete(identity, row, expected):
+		if expected:
+			a.error.label(412, "errors.contact_changed")
+		else:
+			a.error.label(404, "errors.contact_not_found")
+		return
 	return {"data": {}}
 
 # Search the directory for people to add or invite. Each hit carries the
@@ -1935,26 +1945,53 @@ def function_dav_put(context, identity, collection, name, card, match="", absent
 	if match and match != "*" and (not row or row["etag"] != match):
 		return {"error": "conflict"}
 	label = card_name(clean)
-	if not label:
+	if not label and not row:
+		return {"error": "invalid"}
+	# A write that named a version goes only over that version, and one that
+	# named none, or only that there is one, over whatever card is there, the
+	# last writer winning, while the columns its etag is read from stand as
+	# read. Another write at the same name landing between the look above and
+	# this one, a create, a delete, or a change to those columns, fails the
+	# precondition a write named, a version or that there is none, which is
+	# refused as one meeting it there; a write that named none goes over what
+	# the other left, once, as it would have had it come second.
+	for attempt in range(2):
+		if attempt > 0:
+			if absent or (match and match != "*"):
+				return {"error": "conflict"}
+			row = contact_by_slug(identity, book["id"], name)
+			if not row and match == "*":
+				return {"error": "conflict"}
 		if not row:
-			return {"error": "invalid"}
-		label = row["name"]
-	if not row:
-		inserted = contact_insert(identity, book["id"], "", 0, label, "", clean, name)
-		if not inserted:
-			# Another create at the same name landed between the look above
-			# and the insert: this one is refused as one meeting it there.
-			return {"error": "conflict"}
-		return {"name": name, "etag": inserted["etag"], "updated": inserted["updated"]}
-	etag = contact_etag(clean, row["person"], row["friend"], row.get("photo", ""), label, row["directory"])
-	now = mochi.time.now()
-	mochi.db.execute("update contacts set name=?, card=?, etag=?, updated=? where id=? and identity=? and etag=?",
-		label, card_encode(clean), etag, now, row["id"], identity, row["etag"])
-	after = contact_get(identity, row["id"])
-	if not after or after["etag"] != etag:
-		return {"error": "conflict"}
-	book_touch(book["id"], row["id"])
-	return {"name": name, "etag": etag, "updated": now}
+			if not label:
+				return {"error": "invalid"}
+			inserted = contact_insert(identity, book["id"], "", 0, label, "", clean, name)
+			if inserted:
+				return {"name": name, "etag": inserted["etag"], "updated": inserted["updated"]}
+			continue
+		named = label or row["name"]
+		etag = contact_etag(clean, row["person"], row["friend"], row.get("photo", ""), named, row["directory"])
+		now = mochi.time.now()
+		if match and match != "*":
+			guard = " and etag=?"
+			values = [row["etag"]]
+		else:
+			guard = " and person=? and friend=? and photo=? and directory=?"
+			values = [row["person"], row["friend"], row.get("photo", ""), row["directory"]]
+			# A card naming no label keeps the one read: a rename since is
+			# not written back over.
+			if not label:
+				guard += " and name=?"
+				values.append(row["name"])
+		# Still at this address: a contact moved to another book since is
+		# that book's, and the write goes to what is here now.
+		guard += " and book=? and slug=?"
+		values += [row["book"], row["slug"]]
+		if mochi.db.execute("update contacts set name=?, card=?, etag=?, updated=? where id=? and identity=?" + guard,
+			named, card_encode(clean), etag, now, row["id"], identity, *values):
+			book_touch(book["id"], row["id"])
+			return {"name": name, "etag": etag, "updated": now}
+	return {"error": "conflict"}
 
 # function_dav_delete: remove the object at name. match and absent are the
 # request's If-Match and If-None-Match, as for dav/put: a device holding a
@@ -1971,7 +2008,10 @@ def function_dav_delete(context, identity, collection, name, match="", absent=Fa
 		return {"error": "not_found"}
 	if absent or (match and match != "*" and match != row["etag"]):
 		return {"error": "conflict"}
-	contact_delete(identity, row)
+	# Deleted only while still at the version the client's If-Match named;
+	# one gone meanwhile fails If-Match: * too.
+	if not contact_delete(identity, row, match if match != "*" else ""):
+		return {"error": "conflict" if match else "not_found"}
 	return {}
 
 # === Sync ===
@@ -2071,15 +2111,25 @@ def function_contacts_get(context, identity, contact):
 	row = contact_get(identity, contact) if identity else None
 	return contact_full(row) if row else None
 
-# function_contacts_birthdays(context, identity) -> list: every contact with a
-# BDAY, as {id, name, month, day, year} with year 0 when the card gives none.
-# The forms vCard allows: 19850412, 1985-04-12, --0412, --04-12, each with an
-# optional time after T.
-def function_contacts_birthdays(context, identity):
+# function_contacts_birthdays(context, identity, contacts=None) -> list: every
+# contact with a BDAY, as {id, name, month, day, year} with year 0 when the
+# card gives none. The forms vCard allows: 19850412, 1985-04-12, --0412,
+# --04-12, each with an optional time after T. contacts, a list of contact
+# ids, reads those alone, as the calendars app asks for a page of its
+# birthdays calendar at a time; a caller that predates it names none.
+def function_contacts_birthdays(context, identity, contacts=None):
 	if not identity:
 		return []
+	if contacts == None:
+		rows = contacts_rows(identity)
+	else:
+		wanted = [c for c in contacts if type(c) == "string" and c] if type(contacts) in ("list", "tuple") else []
+		rows = []
+		for i in range(0, len(wanted), 200):
+			chunk = wanted[i:i + 200]
+			rows.extend(mochi.db.rows("select * from contacts where identity=? and id in (" + ", ".join(["?"] * len(chunk)) + ")", identity, *chunk))
 	out = []
-	for row in contacts_rows(identity):
+	for row in rows:
 		for p in card_decode(row["card"]):
 			if type(p) != "dict" or p.get("name") != "BDAY":
 				continue

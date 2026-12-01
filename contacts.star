@@ -802,10 +802,15 @@ def contact_friend_set(identity, person, friend, name="", book=""):
 	return contact_get(identity, row["id"])
 
 # contact_release(identity, row): end what a contact holds with its person
-# before it goes. A friendship is removed and a pending outgoing invite
-# cancelled, on both sides.
+# before it goes, its XMPP subscriptions included.
 def contact_release(identity, row):
 	xmpp_release(identity, row)
+	friend_release(identity, row)
+
+# friend_release(identity, row): end what a contact holds with its person on
+# Mochi. A friendship is removed and a pending outgoing invite cancelled, on
+# both sides.
+def friend_release(identity, row):
 	person = row["person"]
 	if not person:
 		return
@@ -815,18 +820,27 @@ def contact_release(identity, row):
 		mochi.message.send({"from": identity, "to": person, "service": "friends", "event": "friend/cancel"})
 	invite_remove(identity, person)
 
-# contact_delete(identity, row, match="") -> bool: remove a contact. A friend
-# contact ends the friendship; a pending outgoing invite is cancelled. match,
-# the version a caller's precondition named, removes it only while it is still
-# at that version: the contact is deleted first, so one written since keeps
-# its card and nothing of it is released. Answers whether it was deleted.
+# contact_delete(identity, row, match="") -> bool: remove a contact from the
+# book it was read in. A friend contact ends the friendship; a pending outgoing
+# invite is cancelled. match, the version a caller's precondition named,
+# removes it only while it is still at that version. The contact is deleted
+# before anything of it is released, so one written or moved since keeps it
+# all; what can refuse the release, the user having withdrawn the app's leave
+# to the roster, refuses it before that, the contact left to be deleted again;
+# and its deletion is logged first of what follows, so one a release cut off
+# part way is still told to the clients that sync. Answers whether it was
+# deleted.
 def contact_delete(identity, row, match=""):
-	if not mochi.db.execute("delete from contacts where id=? and identity=?" + (" and etag=?" if match else ""), row["id"], identity, *([match] if match else [])):
+	held = xmpp_held(row)
+	if held[1]:
+		mochi.permission.require("roster/write")
+	if not mochi.db.execute("delete from contacts where id=? and identity=? and book=? and slug=?" + (" and etag=?" if match else ""), row["id"], identity, row["book"], row["slug"], *([match] if match else [])):
 		return False
-	contact_release(identity, row)
-	photo_delete(row)
 	book_touch(row["book"], row["id"], 1)
 	changes_prune(identity)
+	friend_release(identity, row)
+	photo_delete(row)
+	xmpp_release(identity, row, held)
 	return True
 
 # changes_prune(identity): drop deletions older than the retention, and record
@@ -1156,10 +1170,13 @@ def action_contact_update(a):
 				return
 	etag = contact_etag(card, row["person"], row["friend"], row.get("photo", ""), name, row["directory"])
 	now = mochi.time.now()
-	mochi.db.execute("update contacts set book=?, slug=?, name=?, card=?, etag=?, updated=? where id=? and identity=? and etag=?",
-		book, slug, name, card_encode(card), etag, now, row["id"], identity, row["etag"])
+	# Only while the contact is where and as it was read: the etag does not
+	# name the book, so a move made meanwhile is told by the address alone. The
+	# same edit sent twice at once is done.
+	written = mochi.db.execute("update contacts set book=?, slug=?, name=?, card=?, etag=?, updated=? where id=? and identity=? and etag=? and book=? and slug=?",
+		book, slug, name, card_encode(card), etag, now, row["id"], identity, row["etag"], row["book"], row["slug"])
 	after = contact_get(identity, row["id"])
-	if not after or after["etag"] != etag:
+	if not after or (not written and (after["etag"] != etag or after["book"] != book)):
 		a.error.label(412, "errors.contact_changed")
 		return
 	book_touch(book, row["id"])
@@ -1182,21 +1199,20 @@ def action_contact_delete(a):
 	if not contact:
 		a.error.label(400, "errors.missing_contact_id")
 		return
-	row = contact_get(identity, contact)
-	if not row:
-		a.error.label(404, "errors.contact_not_found")
-		return
 	expected = a.input("etag", "")
-	if expected and expected != row["etag"]:
-		a.error.label(412, "errors.contact_changed")
-		return
-	if not contact_delete(identity, row, expected):
-		if expected:
-			a.error.label(412, "errors.contact_changed")
-		else:
+	# The contact is named by itself, not by its book: one moved to another
+	# meanwhile is deleted there.
+	for attempt in range(2):
+		row = contact_get(identity, contact)
+		if not row:
 			a.error.label(404, "errors.contact_not_found")
-		return
-	return {"data": {}}
+			return
+		if expected and expected != row["etag"]:
+			a.error.label(412, "errors.contact_changed")
+			return
+		if contact_delete(identity, row, expected):
+			return {"data": {}}
+	a.error.label(412, "errors.contact_changed")
 
 # Search the directory for people to add or invite. Each hit carries the
 # caller's relationship to it and the id of an existing contact, if any.
@@ -2313,17 +2329,23 @@ def xmpp_end(a, identity, person, direction):
 	invite_remove(identity, "xmpp:" + address, direction)
 	return {"data": {}}
 
-def xmpp_release(identity, row):
-	"""End the XMPP subscriptions of a contact that is going."""
+def xmpp_held(row):
+	"""What the user's hosted XMPP accounts hold of a contact: the contact's
+	XMPP addresses, and the accounts' entries for them."""
 	if "IMPP" not in (row.get("card") or ""):
-		return
+		return ([], [])
 	addresses = [xmpp_address(p.get("value")) for p in card_decode(row["card"]) if type(p) == "dict" and str(p.get("name", "")).upper() == "IMPP" and str(p.get("value", "")).lower().startswith("xmpp:")]
 	addresses = [address for address in addresses if address]
 	if not addresses:
-		return
-	for item in xmpp_roster().get("items", []):
-		if item.get("address") in addresses:
-			mochi.account.roster.remove(str(item["account"]), item["address"])
+		return ([], [])
+	return (addresses, [item for item in xmpp_roster().get("items", []) if item.get("address") in addresses])
+
+def xmpp_release(identity, row, held=None):
+	"""End the XMPP subscriptions of a contact that is going, held when the
+	caller has read it (xmpp_held)."""
+	addresses, items = held or xmpp_held(row)
+	for item in items:
+		mochi.account.roster.remove(str(item["account"]), item["address"])
 	for address in addresses:
 		invite_remove(identity, "xmpp:" + address)
 

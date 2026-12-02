@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const routing = vi.hoisted(() => ({
   app: '/people',
@@ -34,6 +34,13 @@ async function load(
   vi.resetModules()
   return (await import('./endpoints')).default
 }
+
+// The first load transforms @mochi/web and the rest of the module graph,
+// seconds of work no later load repeats; done here under its own limit, so no
+// case's limit is spent on it.
+beforeAll(async () => {
+  await load('/people')
+}, 60_000)
 
 afterEach(() => {
   routing.app = '/people'

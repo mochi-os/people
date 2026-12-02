@@ -12,7 +12,9 @@ import {
   ThemeProvider,
   createQueryClient,
   getAppBasepath,
+  getDomainEntity,
   initShellBridge,
+  onShellMessage,
   I18nProvider,
   startRoutePrefetch,
   RouteError,
@@ -207,6 +209,13 @@ declare module '@tanstack/react-router' {
   }
 }
 
+// What a router and its pages take from the domain route as they are made:
+// the basepath, and the entity the route names, which the layout and the
+// index read to tell a host routed to a person from the app's own path.
+function routing(): string {
+  return getAppBasepath() + ' ' + (getDomainEntity()?.id ?? '')
+}
+
 async function start() {
   // In the shell the frame's document carries no routing metas: the domain
   // route arrives with the shell's init message. The basepath is read once,
@@ -222,27 +231,53 @@ async function start() {
     useAuthStore.getState().initialize()
   }
 
-  const router = routerCreate()
+  let router = routerCreate()
+  let made = routing()
 
   // Fetch page code on hover, press or focus; never route data
-  startRoutePrefetch(router)
+  let stop = startRoutePrefetch(router)
 
   // Render the app
   const rootElement = document.getElementById('root')!
-  if (!rootElement.innerHTML) {
-    const root = ReactDOM.createRoot(rootElement)
+  if (rootElement.innerHTML) return
+  const root = ReactDOM.createRoot(rootElement)
+  // A router made again is mounted afresh, its pages with it.
+  let generation = 0
+  const render = () =>
     root.render(
       <StrictMode>
         <QueryClientProvider client={queryClient}>
           <I18nProvider catalogs={catalogs}>
             <ThemeProvider>
-              <RouterProvider router={router} />
+              <RouterProvider key={generation} router={router} />
             </ThemeProvider>
           </I18nProvider>
         </QueryClientProvider>
       </StrictMode>
     )
-  }
+  render()
+
+  // The bridge stops waiting for the init after five seconds, and the shell
+  // may still send it later. A router made without it has the frame's first
+  // segment for its basepath, and its pages no routed entity, so on a routed
+  // host they answer for the wrong person: once the init has come, a router
+  // made from what it gives replaces it, and what was fetched before, asked
+  // without the route, is let go. The bridge takes the init in after this
+  // listener hears it, so the routing is read a turn later.
+  if (!isInShell()) return
+  onShellMessage((message) => {
+    if (message.type !== 'init') return
+    window.setTimeout(() => {
+      if (routing() === made) return
+      stop()
+      router = routerCreate()
+      made = routing()
+      stop = startRoutePrefetch(router)
+      queryClient.clear()
+      generation += 1
+      render()
+    })
+  })
 }
 
 void start()

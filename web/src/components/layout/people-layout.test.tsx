@@ -27,22 +27,36 @@ const state = vi.hoisted(() => ({
   remove: vi.fn(),
   avatar: '',
   received: [] as unknown[],
-  domain: false,
-  // The route the address matched.
+  // Whether the page is on a domain route at all, entity or app.
+  routed: false,
+  // The entity a domain route names; null off one and on an app route.
+  entity: null as { id: string; fingerprint: string } | null,
+  // The route the address matched, and the person its path names.
   page: '/_authenticated/',
+  person: '',
   // The signed-in user's queries the layout asked for, by name.
   asked: [] as string[],
 }))
+
+const routed = { id: 'routed-entity-id', fingerprint: 'routedfp' }
 
 beforeEach(() => {
   state.navigate = vi.fn()
   state.remove = vi.fn().mockResolvedValue({})
   state.avatar = ''
   state.received = []
-  state.domain = false
+  state.routed = false
+  state.entity = null
   state.page = '/_authenticated/'
+  state.person = ''
   state.asked = []
 })
+
+// A host routed to a person: every domain route names its entity.
+function entityRoute() {
+  state.routed = true
+  state.entity = routed
+}
 
 // The sidebar reduced to what a test reads: the book menus, so it can pick
 // Delete from one, the profile entry's icon and the badges.
@@ -52,13 +66,14 @@ vi.mock('@mochi/web', async (original) => ({
     select({ identity: 'me' }),
   // A formatter that shows it was used, whatever the test's locale.
   useFormat: () => ({ formatNumber: (value: number) => `#${value}` }),
-  isDomainEntityRouting: () => state.domain,
+  isDomainEntityRouting: () => state.routed,
+  getDomainEntity: () => state.entity,
   NotFoundError: () => <div data-testid='not-found' />,
   AuthenticatedLayout: ({ sidebarData }: { sidebarData?: SidebarData }) =>
     !sidebarData ? (
       <div data-testid='no-sidebar' />
     ) : (
-      <div>
+      <div data-testid='sidebar'>
         {sidebarData.navGroups.flatMap((group) =>
           (group.items as NavItem[]).flatMap((item) => {
             const Icon = item.icon as React.FC | undefined
@@ -99,8 +114,17 @@ vi.mock('@tanstack/react-router', () => ({
   useMatches: ({
     select,
   }: {
-    select: (matches: { routeId: string }[]) => unknown
-  }) => select([{ routeId: '__root__' }, { routeId: state.page }]),
+    select: (
+      matches: { routeId: string; params: Record<string, string> }[]
+    ) => unknown
+  }) =>
+    select([
+      { routeId: '__root__', params: {} },
+      {
+        routeId: state.page,
+        params: state.person ? { personId: state.person } : {},
+      },
+    ]),
   useMatchRoute:
     () =>
     ({ params }: { params: { id: string } }) =>
@@ -189,23 +213,57 @@ describe('PeopleLayout', () => {
 
   // THE POINT: a host routed to a person answers none of the signed-in user's
   // class actions ("No action answers /people/-/contacts" on acunningham.org).
-  it('asks for none of them on a domain route, and shows no sidebar', () => {
-    state.domain = true
+  it('asks for none of them on a host routed to a person, and shows no sidebar', () => {
+    entityRoute()
     show()
     expect(state.asked).toEqual([])
     expect(screen.getByTestId('no-sidebar')).toBeInTheDocument()
+    expect(screen.queryByTestId('sidebar')).toBeNull()
   })
 
-  it("shows another person's page on a domain route", () => {
-    state.domain = true
-    state.page = '/_authenticated/$personId'
+  // A host routed to the People app answers class actions as the app's own
+  // path does, so it has the whole app.
+  it('shows the whole app on a host routed to the People app', () => {
+    state.routed = true
     show()
-    expect(screen.getByTestId('no-sidebar')).toBeInTheDocument()
+    expect(screen.getByTestId('sidebar')).toBeInTheDocument()
     expect(screen.queryByTestId('not-found')).toBeNull()
+    expect(new Set(state.asked)).toEqual(
+      new Set(['contacts', 'books', 'groups', 'information'])
+    )
+  })
+
+  it.each([
+    ['id', routed.id],
+    ['fingerprint', routed.fingerprint],
+  ])(
+    "shows the routed person's page by its %s on a host routed to a person",
+    (_, person) => {
+      entityRoute()
+      state.page = '/_authenticated/$personId'
+      state.person = person
+      show()
+      expect(screen.getByTestId('no-sidebar')).toBeInTheDocument()
+      expect(screen.queryByTestId('not-found')).toBeNull()
+    }
+  )
+
+  // Core answers every person action there for the routed person, so another
+  // person's address would show the routed one under the other's name.
+  it("answers another person's page as not found on a host routed to a person", () => {
+    entityRoute()
+    state.page = '/_authenticated/$personId'
+    state.person = 'someone-else'
+    show()
+    expect(screen.getByTestId('not-found')).toBeInTheDocument()
+    expect(screen.queryByTestId('no-sidebar')).toBeNull()
+    expect(screen.queryByTestId('sidebar')).toBeNull()
   })
 
   // The signed-in user's own pages reach the SPA on a routed host through
   // :person (/profile, /invitations) and books/:id; each asks class actions.
+  // Neither layout mounts: not the sidebar layout that asks for them, nor the
+  // bare one that would frame the page.
   it.each([
     '/_authenticated/profile',
     '/_authenticated/invitations',
@@ -213,12 +271,12 @@ describe('PeopleLayout', () => {
     '/_authenticated/contacts/$id',
     '/_authenticated/contacts/new',
     '/_authenticated/groups/$id',
-  ])('answers %s as not found on a domain route', (page) => {
-    state.domain = true
+  ])('answers %s as not found on a host routed to a person', (page) => {
+    entityRoute()
     state.page = page
     show()
     expect(screen.getByTestId('not-found')).toBeInTheDocument()
     expect(screen.queryByTestId('no-sidebar')).toBeNull()
-    expect(state.asked).toEqual([])
+    expect(screen.queryByTestId('sidebar')).toBeNull()
   })
 })

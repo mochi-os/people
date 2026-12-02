@@ -21,8 +21,8 @@ import {
   Button,
   NotFoundError,
   useAuthStore,
+  getDomainEntity,
   getErrorMessage,
-  isDomainEntityRouting,
   naturalCompare,
   toastAction,
   useFormat,
@@ -380,20 +380,28 @@ function RenameBookDialog({
 }
 
 // The pages a host routed to a person can show: the root, which is that
-// person, and another person's page, both read through the person's own
-// actions. Every other page is the signed-in user's own (their profile
-// editor, invitations, books, contacts, groups), built on class actions no
-// such host answers.
-const PERSON_PAGES = new Set<string>([
-  '/_authenticated/',
-  '/_authenticated/$personId',
-])
-
-function DomainLayout() {
-  const page = useMatches({
-    select: (matches) => matches[matches.length - 1]?.routeId,
+// person, and that person's page by its id or fingerprint. Core answers every
+// person action on such a host for the routed person, whatever the path
+// names, so another person's page there would show the routed person under
+// the other's address. Every other page is the signed-in user's own (their
+// profile editor, invitations, books, contacts, groups), built on class
+// actions no such host answers.
+function DomainLayout({
+  entity,
+}: {
+  entity: { id: string; fingerprint: string }
+}) {
+  const shown = useMatches({
+    select: (matches) => {
+      const page = matches[matches.length - 1]
+      if (!page) return false
+      if (page.routeId === '/_authenticated/') return true
+      if (page.routeId !== '/_authenticated/$personId') return false
+      const person = (page.params as { personId?: string }).personId
+      return person === entity.id || person === entity.fingerprint
+    },
   })
-  if (!page || !PERSON_PAGES.has(page)) return <NotFoundError />
+  if (!shown) return <NotFoundError />
   return <AuthenticatedLayout />
 }
 
@@ -401,8 +409,11 @@ export function PeopleLayout() {
   // A host routed to a person serves that person's pages alone. The sidebar's
   // profile, contacts, books, invitations and groups are the signed-in user's
   // class actions, which no such host answers, so the page has no sidebar and
-  // asks for none of them.
-  if (isDomainEntityRouting()) return <DomainLayout />
+  // asks for none of them. A host routed to the People app answers those
+  // actions as the app's own path does, and has the whole app.
+  const entity = getDomainEntity()
+  if (entity) return <DomainLayout entity={entity} />
+
   return (
     <SidebarProvider>
       <PeopleLayoutInner />

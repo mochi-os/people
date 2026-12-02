@@ -8,12 +8,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Route } from './index'
 
 const state = vi.hoisted(() => ({
-  domain: false,
+  // Whether the page is on a domain route, and the entity one names.
+  routed: false,
+  entity: null as { id: string; fingerprint: string } | null,
+  // The fingerprint the page's path names, which a routed host may not.
   fingerprint: null as string | null,
 }))
 
 beforeEach(() => {
-  state.domain = false
+  state.routed = false
+  state.entity = null
   state.fingerprint = null
 })
 
@@ -28,7 +32,8 @@ vi.mock('@tanstack/react-router', async (original) => ({
 
 vi.mock('@mochi/web', async (original) => ({
   ...(await original<typeof import('@mochi/web')>()),
-  isDomainEntityRouting: () => state.domain,
+  isDomainEntityRouting: () => state.routed,
+  getDomainEntity: () => state.entity,
   getEntityFingerprint: () => state.fingerprint,
 }))
 
@@ -55,11 +60,28 @@ describe('the index route', () => {
 
   // THE POINT: acunningham.org is routed to a person, and its root showed the
   // contacts list, whose class actions no such host answers.
-  it("shows the routed person's page at a domain route's root", () => {
-    state.domain = true
-    state.fingerprint = 'abcdefghi'
+  it("shows the routed person's page at the root of a host routed to a person", () => {
+    state.routed = true
+    state.entity = { id: 'routed-entity-id', fingerprint: 'abcdefghi' }
     show()
     expect(screen.getByTestId('profile')).toHaveTextContent('abcdefghi')
     expect(screen.queryByTestId('contacts')).toBeNull()
+  })
+
+  // In the shell the frame's document names no entity: the route's entity
+  // comes from the shell's init, which getDomainEntity reads.
+  it("takes the routed person from the domain route, not the page's path", () => {
+    state.routed = true
+    state.entity = { id: 'routed-entity-id', fingerprint: 'abcdefghi' }
+    state.fingerprint = 'otherfprt'
+    show()
+    expect(screen.getByTestId('profile')).toHaveTextContent('abcdefghi')
+  })
+
+  it('lists the contacts at the root of a host routed to the People app', () => {
+    state.routed = true
+    show()
+    expect(screen.getByTestId('contacts')).toBeInTheDocument()
+    expect(screen.queryByTestId('profile')).toBeNull()
   })
 })

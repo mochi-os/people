@@ -18,9 +18,9 @@ vi.mock('@mochi/web', async (importOriginal) => ({
   getAppBasepath: () => (routing.domain ? routing.base : routing.app + '/'),
 }))
 
-// The builder reads the app path once, as the page loads. An empty app path
-// is a direct entity URL (/<entity>) in the shell. On a domain route core
-// names the app too, so the app path is /people there as well.
+// An empty app path is a direct entity URL (/<entity>) in the shell. On a
+// domain route core names the app too, so the app path is /people there as
+// well.
 type Endpoints = (typeof import('./endpoints'))['default']
 
 async function load(
@@ -89,6 +89,18 @@ describe('endpoints', () => {
     const endpoints = await load('/people', true, '/me/')
     expect(endpoints.person.information('p1')).toBe('/me/p1/-/information')
     expect(endpoints.contacts.list).toBe('/me/-/contacts')
+  })
+
+  // In the shell the module loads before the init message names the domain
+  // route, so a prefix read once at load is the frame's /people for good.
+  it('reads the route when a request is built, not when the module loads', async () => {
+    const endpoints = await load('/people')
+    expect(endpoints.contacts.list).toBe('/people/-/contacts')
+    routing.domain = true
+    routing.base = '/'
+    expect(endpoints.contacts.list).toBe('contacts')
+    expect(endpoints.groups.memberAdd).toBe('groups/members/add')
+    expect(endpoints.person.information('p1')).toBe('/p1/-/information')
   })
 
   it("builds a person's images with the version they carry", async () => {

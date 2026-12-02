@@ -12,6 +12,7 @@ import {
   ThemeProvider,
   createQueryClient,
   getAppBasepath,
+  initShellBridge,
   I18nProvider,
   startRoutePrefetch,
   RouteError,
@@ -187,45 +188,61 @@ const queryClient = createQueryClient()
 // A route without its own errorComponent gets no boundary at all, so a page
 // error climbed to __root and replaced the sidebar along with it. The default
 // gives every route its own boundary, so the error stays in the content pane.
-const router = createRouter({
-  routeTree,
-  context: { queryClient },
-  // The fingerprint stays out of the basepath: a person's page is the
-  // $personId route, as a repository's is.
-  basepath: getAppBasepath(),
-  defaultPreload: false,
-  defaultErrorComponent: RouteError,
-})
-
-// Fetch page code on hover, press or focus; never route data
-startRoutePrefetch(router)
+function routerCreate() {
+  return createRouter({
+    routeTree,
+    context: { queryClient },
+    // The fingerprint stays out of the basepath: a person's page is the
+    // $personId route, as a repository's is.
+    basepath: getAppBasepath(),
+    defaultPreload: false,
+    defaultErrorComponent: RouteError,
+  })
+}
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {
   interface Register {
-    router: typeof router
+    router: ReturnType<typeof routerCreate>
   }
 }
 
-// Initialize auth state from cookie on app start BEFORE router loads
-// In shell mode, auth is initialized asynchronously via postMessage in _authenticated/route.tsx
-if (!isInShell()) {
-  useAuthStore.getState().initialize()
+async function start() {
+  // In the shell the frame's document carries no routing metas: the domain
+  // route arrives with the shell's init message. The basepath is read once,
+  // as the router is made, so the router waits for it; a basepath read before
+  // takes the frame's first segment for the app's path, and on a routed host
+  // routes `/profile` as the routed person's page. Every page waits for the
+  // same message to sign in.
+  if (isInShell()) {
+    await initShellBridge()
+  } else {
+    // Initialize auth state from cookie on app start BEFORE router loads.
+    // In the shell, _authenticated/route.tsx initializes it from the init.
+    useAuthStore.getState().initialize()
+  }
+
+  const router = routerCreate()
+
+  // Fetch page code on hover, press or focus; never route data
+  startRoutePrefetch(router)
+
+  // Render the app
+  const rootElement = document.getElementById('root')!
+  if (!rootElement.innerHTML) {
+    const root = ReactDOM.createRoot(rootElement)
+    root.render(
+      <StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <I18nProvider catalogs={catalogs}>
+            <ThemeProvider>
+              <RouterProvider router={router} />
+            </ThemeProvider>
+          </I18nProvider>
+        </QueryClientProvider>
+      </StrictMode>
+    )
+  }
 }
 
-// Render the app
-const rootElement = document.getElementById('root')!
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-  root.render(
-    <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <I18nProvider catalogs={catalogs}>
-          <ThemeProvider>
-            <RouterProvider router={router} />
-          </ThemeProvider>
-        </I18nProvider>
-      </QueryClientProvider>
-    </StrictMode>
-  )
-}
+void start()

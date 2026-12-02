@@ -20,13 +20,16 @@ const calls = vi.hoisted(() => ({
   // The people whose standing the page asked for.
   asked: [] as string[],
   listed: vi.fn(),
-  domain: false,
+  // Whether the page is on a domain route, and the entity one names.
+  routed: false,
+  entity: null as { id: string; fingerprint: string } | null,
 }))
 
 vi.mock('@mochi/web', async (original) => ({
   ...(await original<typeof import('@mochi/web')>()),
   shellNavigateExternal: (url: string) => calls.navigate(url),
-  isDomainEntityRouting: () => calls.domain,
+  isDomainEntityRouting: () => calls.routed,
+  getDomainEntity: () => calls.entity,
 }))
 
 vi.mock('@/api/person', () => ({
@@ -88,7 +91,8 @@ beforeEach(() => {
   calls.standing = undefined
   calls.asked = []
   calls.listed = vi.fn()
-  calls.domain = false
+  calls.routed = false
+  calls.entity = null
 })
 
 describe('PublicProfile', () => {
@@ -305,14 +309,27 @@ describe('PublicProfile', () => {
 
   // Where the viewer stands is a class action of the viewer's own, which a
   // host routed to a person does not answer.
-  it('asks nothing of a signed-in visitor on a domain route, and offers nothing', async () => {
+  it('asks nothing of a signed-in visitor on a host routed to a person, and offers nothing', async () => {
     calls.identity = 'me'
     calls.standing = nobody
-    calls.domain = true
+    calls.routed = true
+    calls.entity = { id: 'p1', fingerprint: 'abcdefghi' }
     page()
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
     expect(calls.asked).toEqual([])
+  })
+
+  // A host routed to the People app answers the viewer's class actions.
+  it('offers a signed-in stranger an invitation on a host routed to the People app', async () => {
+    calls.identity = 'me'
+    calls.standing = nobody
+    calls.routed = true
+    page()
+    expect(
+      await screen.findByRole('button', { name: 'Invite' })
+    ).toBeInTheDocument()
+    expect(new Set(calls.asked)).toEqual(new Set(['p1']))
   })
 
   it('offers nothing on the viewer’s own page', async () => {

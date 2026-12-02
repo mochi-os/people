@@ -801,12 +801,6 @@ def contact_friend_set(identity, person, friend, name="", book=""):
 	book_touch(row["book"], row["id"])
 	return contact_get(identity, row["id"])
 
-# contact_release(identity, row): end what a contact holds with its person
-# before it goes, its XMPP subscriptions included.
-def contact_release(identity, row):
-	xmpp_release(identity, row)
-	friend_release(identity, row)
-
 # friend_release(identity, row): end what a contact holds with its person on
 # Mochi. A friendship is removed and a pending outgoing invite cancelled, on
 # both sides.
@@ -825,15 +819,13 @@ def friend_release(identity, row):
 # invite is cancelled. match, the version a caller's precondition named,
 # removes it only while it is still at that version. The contact is deleted
 # before anything of it is released, so one written or moved since keeps it
-# all; what can refuse the release, the user having withdrawn the app's leave
-# to the roster, refuses it before that, the contact left to be deleted again;
-# and its deletion is logged first of what follows, so one a release cut off
-# part way is still told to the clients that sync. Answers whether it was
-# deleted.
+# all; what it holds on the user's XMPP roster is read before that, and left
+# as it is where the user has withdrawn the app's leave to the roster
+# (xmpp_held); and its deletion is logged first of what follows, so one a
+# release cut off part way is still told to the clients that sync. Answers
+# whether it was deleted.
 def contact_delete(identity, row, match=""):
 	held = xmpp_held(row)
-	if held[1]:
-		mochi.permission.require("roster/write")
 	if not mochi.db.execute("delete from contacts where id=? and identity=? and book=? and slug=?" + (" and etag=?" if match else ""), row["id"], identity, row["book"], row["slug"], *([match] if match else [])):
 		return False
 	book_touch(row["book"], row["id"], 1)
@@ -1183,11 +1175,10 @@ def action_contact_update(a):
 	if book != row["book"]:
 		book_touch(row["book"])
 	# The absorbed contact holds no person, so deleting it ends nothing. It
-	# goes only as it was merged: one changed since is left in place, where the
-	# merge loses nothing.
+	# goes only as it was merged, from where it was read: one changed or moved
+	# to another book since is left in place, where the merge loses nothing.
 	if absorbed:
-		mochi.db.execute("delete from contacts where id=? and identity=? and etag=?", absorbed["id"], identity, absorbed["etag"])
-		if not contact_get(identity, absorbed["id"]):
+		if mochi.db.execute("delete from contacts where id=? and identity=? and etag=? and book=? and slug=?", absorbed["id"], identity, absorbed["etag"], absorbed["book"], absorbed["slug"]):
 			photo_delete(absorbed)
 			book_touch(absorbed["book"], absorbed["id"], 1)
 			changes_prune(identity)
@@ -1381,12 +1372,16 @@ def action_book_delete(a):
 	return {"data": {}}
 
 # book_delete(identity, row): remove a book and its contacts. A friend contact
-# ends its friendship, a pending invite is cancelled and a photo is removed, as
-# deleting them singly would; the rows and their deletions in the change log
-# go in bulk, with the log pruned once.
+# ends its friendship, a pending invite is cancelled, an XMPP contact's
+# subscriptions and invites end and a photo is removed, as deleting them singly
+# would; the rows and their deletions in the change log go in bulk, with the
+# log pruned once, and the roster is read once for all of them.
 def book_delete(identity, row):
-	for contact in mochi.db.rows("select * from contacts where identity=? and book=? and ( person!='' or photo!='' )", identity, row["id"]):
-		contact_release(identity, contact)
+	contacts = mochi.db.rows("select * from contacts where identity=? and book=? and ( person!='' or photo!='' or card like '%IMPP%' )", identity, row["id"])
+	roster = xmpp_roster() if [contact for contact in contacts if "IMPP" in (contact.get("card") or "")] and xmpp_roster_allowed() else None
+	for contact in contacts:
+		xmpp_release(identity, contact, xmpp_held(contact, roster))
+		friend_release(identity, contact)
 		photo_delete(contact)
 	mochi.db.execute("delete from changes where contact in ( select id from contacts where identity=? and book=? )", identity, row["id"])
 	mochi.db.execute("insert into changes ( identity, book, contact, deleted, created ) select identity, book, id, 1, ? from contacts where identity=? and book=?", mochi.time.now(), identity, row["id"])
@@ -2329,16 +2324,26 @@ def xmpp_end(a, identity, person, direction):
 	invite_remove(identity, "xmpp:" + address, direction)
 	return {"data": {}}
 
-def xmpp_held(row):
+def xmpp_held(row, roster=None):
 	"""What the user's hosted XMPP accounts hold of a contact: the contact's
-	XMPP addresses, and the accounts' entries for them."""
+	XMPP addresses, and the accounts' entries for them, from roster where the
+	caller has read it. Without the user's leave to read and change the
+	roster, the app holds none of its entries: a contact going then leaves
+	the roster as it is, rather than being refused a delete the user cannot
+	grant from a contacts client."""
 	if "IMPP" not in (row.get("card") or ""):
 		return ([], [])
 	addresses = [xmpp_address(p.get("value")) for p in card_decode(row["card"]) if type(p) == "dict" and str(p.get("name", "")).upper() == "IMPP" and str(p.get("value", "")).lower().startswith("xmpp:")]
 	addresses = [address for address in addresses if address]
 	if not addresses:
 		return ([], [])
-	return (addresses, [item for item in xmpp_roster().get("items", []) if item.get("address") in addresses])
+	if not xmpp_roster_allowed():
+		return (addresses, [])
+	return (addresses, [item for item in (roster or xmpp_roster()).get("items", []) if item.get("address") in addresses])
+
+def xmpp_roster_allowed():
+	"""Whether the user lets the app read and change their XMPP roster."""
+	return mochi.permission.check("roster/read") and mochi.permission.check("roster/write")
 
 def xmpp_release(identity, row, held=None):
 	"""End the XMPP subscriptions of a contact that is going, held when the

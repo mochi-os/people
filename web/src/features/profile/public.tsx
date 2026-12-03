@@ -184,7 +184,6 @@ export function PublicProfile({ fingerprint }: { fingerprint: string }) {
       avatarUrl={avatarUrl}
       bannerUrl={bannerUrl}
       accounts={data.accounts}
-      history={data.history}
       // Where the viewer stands, and the invitation, are the viewer's own
       // class actions, which a host routed to a person does not answer.
       action={

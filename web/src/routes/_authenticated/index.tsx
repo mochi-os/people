@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { createFileRoute } from '@tanstack/react-router'
 import { getDomainEntity } from '@mochi/web'
-import { personInformationQuery } from '@/hooks/usePerson'
+import { personInformationQuery } from '@/lib/queries'
 import { Contacts } from '@/features/contacts'
 import { PublicProfile } from '@/features/profile/public'
 

@@ -3,7 +3,6 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import {
-  queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
@@ -13,37 +12,11 @@ import {
   groupsApi,
   type AddGroupMemberRequest,
   type CreateGroupRequest,
-  type Group,
-  type GroupMember,
   type MutationSuccessResponse,
   type RemoveGroupMemberRequest,
   type UpdateGroupRequest,
 } from '@/api/groups'
-import { LOADED_FRESH } from '@/lib/fresh'
-
-const groupKeys = {
-  all: () => ['groups'] as const,
-  detail: (id: string) => ['groups', id] as const,
-}
-
-// Shared by the hooks and the loaders that start them: the layout's, for the
-// sidebar's groups, and a group's page.
-export function groupsQuery() {
-  return queryOptions<Group[]>({
-    queryKey: groupKeys.all(),
-    queryFn: () => groupsApi.list(),
-    staleTime: LOADED_FRESH,
-  })
-}
-
-export function groupQuery(id: string) {
-  return queryOptions<{ group: Group; members: GroupMember[] }>({
-    queryKey: groupKeys.detail(id),
-    queryFn: () => groupsApi.get(id),
-    enabled: !!id,
-    staleTime: LOADED_FRESH,
-  })
-}
+import { groupKeys, groupQuery, groupsQuery } from '@/lib/queries'
 
 export const useGroupsQuery = () => useQuery(groupsQuery())
 

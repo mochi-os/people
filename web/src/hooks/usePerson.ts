@@ -3,12 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useEffect } from 'react'
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   authManager,
   optimistic,
@@ -18,10 +13,7 @@ import {
 } from '@mochi/web'
 import { personApi } from '@/api/person'
 import type { PersonInformation } from '@/api/types/person'
-import { LOADED_FRESH } from '@/lib/fresh'
-
-const informationKey = (person: string) =>
-  ['person', 'information', person] as const
+import { informationKey, personInformationQuery } from '@/lib/queries'
 
 export function useMyIdentity(): string {
   const identity = useAuthStore((s) => s.identity)
@@ -32,17 +24,6 @@ export function useMyIdentity(): string {
     }
   }, [token, identity])
   return identity
-}
-
-// Shared by the hook and the loaders that start it: the layout's, for the
-// user's own (the sidebar and the profile page), and a person's page.
-export function personInformationQuery(person: string) {
-  return queryOptions({
-    queryKey: informationKey(person),
-    queryFn: () => personApi.getInformation(person),
-    enabled: Boolean(person),
-    staleTime: LOADED_FRESH,
-  })
 }
 
 export function usePersonInformationQuery(person: string) {

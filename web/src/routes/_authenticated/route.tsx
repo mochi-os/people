@@ -4,9 +4,12 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { createFileRoute } from '@tanstack/react-router'
 import { getDomainEntity, useAuthStore } from '@mochi/web'
-import { booksQuery, contactsQuery } from '@/hooks/useContacts'
-import { groupsQuery } from '@/hooks/useGroups'
-import { personInformationQuery } from '@/hooks/usePerson'
+import {
+  booksQuery,
+  contactsQuery,
+  groupsQuery,
+  personInformationQuery,
+} from '@/lib/queries'
 import { PeopleLayout } from '@/components/layout/people-layout'
 
 export const Route = createFileRoute('/_authenticated')({

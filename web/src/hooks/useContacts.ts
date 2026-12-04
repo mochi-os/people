@@ -3,7 +3,6 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import {
-  queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
@@ -14,9 +13,7 @@ import { useQueryWithError } from '@mochi/web'
 import {
   contactsApi,
   type CreateContactRequest,
-  type GetBooksResponse,
   type GetContactResponse,
-  type GetContactsResponse,
   type InvitePolicy,
   type MutationSuccessResponse,
   type PreferencesResponse,
@@ -26,19 +23,7 @@ import {
   type Standing,
   type UpdateContactRequest,
 } from '@/api/contacts'
-import { LOADED_FRESH } from '@/lib/fresh'
-
-const contactKeys = {
-  all: () => ['contacts'] as const,
-  one: (contact: string) => ['contacts', contact] as const,
-  books: () => ['books'] as const,
-  search: (query: string) => ['contacts', 'search', query] as const,
-  networks: (query: string) => ['contacts', 'networks', query] as const,
-  // Under contacts, so every write that refetches the list refetches it too.
-  standing: (person: string) => ['contacts', 'standing', person] as const,
-  localUsers: (query: string) => ['users', 'search', query] as const,
-  preferences: () => ['people', 'preferences'] as const,
-}
+import { booksQuery, contactKeys, contactsQuery } from '@/lib/queries'
 
 // Every write can move a contact between books, change a book's count or end a
 // friendship, so both lists are refetched after any of them.
@@ -71,17 +56,6 @@ const useContactPhotos = (listed: number) => {
     enabled: listed > 0,
     staleTime: Infinity,
     retry: false,
-  })
-}
-
-// Shared by the hook and the layout's loader, which starts it.
-export function contactsQuery() {
-  return queryOptions<GetContactsResponse, Error>({
-    // The book is not part of the key: one query serves every book view, so
-    // the invitations badge and the book pages share a single request.
-    queryKey: contactKeys.all(),
-    queryFn: () => contactsApi.list(),
-    staleTime: LOADED_FRESH,
   })
 }
 
@@ -128,15 +102,6 @@ export const useMergePreviewMutation = () =>
     mutationFn: ({ contact, source }: { contact: string; source: string }) =>
       contactsApi.get(contact, source),
   })
-
-// Shared by the hook and the layout's loader, which starts it.
-export function booksQuery() {
-  return queryOptions<GetBooksResponse>({
-    queryKey: contactKeys.books(),
-    queryFn: () => contactsApi.listBooks(),
-    staleTime: LOADED_FRESH,
-  })
-}
 
 export const useBooksQuery = () => useQuery(booksQuery())
 

@@ -20,7 +20,7 @@ import {
   SearchInput,
   cn,
   getErrorMessage,
-  markdownUrlTransform,
+  prefetchAllowed,
   toastAction,
   useScreenSize,
 } from '@mochi/web'
@@ -35,8 +35,6 @@ import {
   UserCheck,
   UserPlus,
 } from 'lucide-react'
-import Markdown, { defaultUrlTransform } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import { personAsset } from '@/api/endpoints'
 import { personApi } from '@/api/person'
 import type { DirectoryPerson, NetworkPerson } from '@/api/types/contacts'
@@ -50,6 +48,10 @@ import {
   useSearchDirectoryQuery,
   useSearchNetworksQuery,
 } from '@/hooks/useContacts'
+import {
+  ProfileMarkdown,
+  preloadProfileMarkdown,
+} from '@/features/profile/profile-markdown'
 
 type AddContactDialogProps = {
   open: boolean
@@ -248,6 +250,12 @@ export function AddContactDialog({
     if (preview.intent === 'accept') void acceptInvite(preview.person.id)
     else void sendInvite(preview.person.id, preview.person.name)
   }
+
+  // A preview may show a bio, so its markdown packages are fetched ahead once
+  // the dialog opens, where fetching ahead costs the user nothing.
+  useEffect(() => {
+    if (open && prefetchAllowed()) preloadProfileMarkdown()
+  }, [open])
 
   // Closing clears the search, back to the card's name when linking one.
   useEffect(() => {
@@ -678,9 +686,8 @@ function NetworkRow({
 }
 
 // This preview shows the bio of someone whose request has not been accepted,
-// so merely opening it must not fetch anything from a server they chose.
-const previewUrlTransform = markdownUrlTransform(defaultUrlTransform)
-
+// so merely opening it must not fetch anything from a server they chose:
+// ProfileMarkdown keeps a profile's images on this origin.
 function PersonPreview({ info }: { info: PersonInformation }) {
   const avatarUrl = info.avatar
     ? personAsset(info.id, 'avatar', info.avatar)
@@ -709,12 +716,7 @@ function PersonPreview({ info }: { info: PersonInformation }) {
         </div>
         {info.profile?.trim() && (
           <div className='markdown-body text-sm leading-relaxed'>
-            <Markdown
-              remarkPlugins={[remarkGfm]}
-              urlTransform={previewUrlTransform}
-            >
-              {info.profile}
-            </Markdown>
+            <ProfileMarkdown>{info.profile}</ProfileMarkdown>
           </div>
         )}
       </div>

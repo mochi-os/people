@@ -61,6 +61,7 @@ import {
   useSetProfileMutation,
   useUploadImageMutation,
 } from '@/hooks/usePerson'
+import { preloadProfileMarkdown } from './profile-markdown'
 import { ProfileView } from './profile-view'
 
 // Matches the server cap (_PROFILE_MAX = 100 * 1024 in people.star).
@@ -88,6 +89,9 @@ export function Profile() {
   const identity = useMyIdentity()
   const { data, isLoading, error, refetch } =
     usePersonInformationQuery(identity)
+
+  // The bio's markdown packages come alongside the profile, not after it
+  useEffect(preloadProfileMarkdown, [])
 
   if (!identity) {
     return (

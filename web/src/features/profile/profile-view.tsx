@@ -6,20 +6,14 @@ import { Trans } from '@lingui/react/macro'
 import {
   EntityAvatar,
   EntityBanner,
-  markdownUrlTransform,
   providerName,
   shellNavigateExternal,
   useFormat,
 } from '@mochi/web'
 import { FileText, MessageSquare } from 'lucide-react'
-import Markdown, { defaultUrlTransform } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import type { ProfileAccount, ProfileHistory } from '@/api/types/person'
 import { profileLink } from '@/lib/profile-link'
-
-// A profile is written by the person being viewed, including strangers and
-// anonymous readers of the public page, so its images stay on this origin.
-const urlTransform = markdownUrlTransform(defaultUrlTransform)
+import { ProfileMarkdown } from './profile-markdown'
 
 interface ProfileViewProps {
   name: string
@@ -82,9 +76,7 @@ export function ProfileView({
       )}
       {profile && (
         <div className='markdown-body p-4 text-sm leading-relaxed'>
-          <Markdown remarkPlugins={[remarkGfm]} urlTransform={urlTransform}>
-            {profile}
-          </Markdown>
+          <ProfileMarkdown>{profile}</ProfileMarkdown>
         </div>
       )}
       {history.length > 0 && <ProfileHistoryList history={history} />}

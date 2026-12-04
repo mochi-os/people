@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { createFileRoute } from '@tanstack/react-router'
 import { getDomainEntity } from '@mochi/web'
+import { personInformationQuery } from '@/hooks/usePerson'
 import { Contacts } from '@/features/contacts'
 import { PublicProfile } from '@/features/profile/public'
 
@@ -15,6 +16,17 @@ export const Route = createFileRoute('/_authenticated/')({
   validateSearch: (search: Record<string, unknown>): SearchParams => ({
     action: typeof search.action === 'string' ? search.action : undefined,
   }),
+  // On a host routed to a person this page is that person's, so their
+  // information is asked for beside the route's code. The contacts come from
+  // the layout's loader. Not awaited.
+  loader: ({ context }) => {
+    const entity = getDomainEntity()
+    if (entity) {
+      void context.queryClient.prefetchQuery(
+        personInformationQuery(entity.fingerprint)
+      )
+    }
+  },
   component: IndexPage,
 })
 

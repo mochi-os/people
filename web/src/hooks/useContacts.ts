@@ -3,6 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import {
+  queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
@@ -25,6 +26,7 @@ import {
   type Standing,
   type UpdateContactRequest,
 } from '@/api/contacts'
+import { LOADED_FRESH } from '@/lib/fresh'
 
 const contactKeys = {
   all: () => ['contacts'] as const,
@@ -72,14 +74,20 @@ const useContactPhotos = (listed: number) => {
   })
 }
 
+// Shared by the hook and the layout's loader, which starts it.
+export function contactsQuery() {
+  return queryOptions<GetContactsResponse, Error>({
+    // The book is not part of the key: one query serves every book view, so
+    // the invitations badge and the book pages share a single request.
+    queryKey: contactKeys.all(),
+    queryFn: () => contactsApi.list(),
+    staleTime: LOADED_FRESH,
+  })
+}
+
 export const useContactsQuery = (book?: string) => {
   const { data, dataUpdatedAt, isLoading, isError, error, refetch } =
-    useQueryWithError<GetContactsResponse, Error>({
-      // The book is not part of the key: one query serves every book view, so
-      // the invitations badge and the book pages share a single request.
-      queryKey: contactKeys.all(),
-      queryFn: () => contactsApi.list(),
-    })
+    useQueryWithError(contactsQuery())
   useContactPhotos(dataUpdatedAt)
 
   const contacts = book
@@ -121,11 +129,16 @@ export const useMergePreviewMutation = () =>
       contactsApi.get(contact, source),
   })
 
-export const useBooksQuery = () =>
-  useQuery<GetBooksResponse>({
+// Shared by the hook and the layout's loader, which starts it.
+export function booksQuery() {
+  return queryOptions<GetBooksResponse>({
     queryKey: contactKeys.books(),
     queryFn: () => contactsApi.listBooks(),
+    staleTime: LOADED_FRESH,
   })
+}
+
+export const useBooksQuery = () => useQuery(booksQuery())
 
 export const useSearchDirectoryQuery = (
   query: string,

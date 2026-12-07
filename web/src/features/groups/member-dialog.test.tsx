@@ -12,14 +12,23 @@ import { MemberDialog } from './member-dialog'
 const state = vi.hoisted(() => ({
   results: [] as { id: string; name: string }[],
   searched: [] as string[],
+  contacts: [] as {
+    id: string
+    person: string
+    friend: boolean
+    name: string
+    directory: string
+  }[],
 }))
 
 beforeEach(() => {
   state.results = []
   state.searched = []
+  state.contacts = []
 })
 
 vi.mock('@/hooks/useContacts', () => ({
+  useContactsQuery: () => ({ contacts: state.contacts }),
   useSearchLocalUsersQuery: (search: string) => {
     state.searched.push(search)
     return {
@@ -98,6 +107,29 @@ describe('MemberDialog', () => {
       .getAllByRole('button')
       .map((button) => button.textContent)
     expect(names).toEqual(['Ada', 'zoe'])
+  })
+
+  // THE POINT: a friend whose profile is private is in no directory, and
+  // could be added to a group only if the dialog offers them.
+  it("offers the user's friends the search matches beside the directory's people", async () => {
+    state.results = [{ id: 'p1', name: 'Ada' }]
+    state.contacts = [
+      { id: 'c1', person: 'p2', friend: true, name: 'Alma', directory: '' },
+      { id: 'c2', person: 'p1', friend: true, name: 'Ada K', directory: '' },
+      { id: 'c3', person: 'p3', friend: false, name: 'Amy', directory: '' },
+      { id: 'c4', person: '', friend: false, name: 'Anna', directory: '' },
+      { id: 'c5', person: 'p5', friend: true, name: 'Bob', directory: '' },
+      { id: 'c6', person: 'p6', friend: true, name: '', directory: 'Abe' },
+    ]
+    show()
+    fireEvent.change(screen.getByLabelText('Search users'), {
+      target: { value: 'a' },
+    })
+    await screen.findByText('Alma', {}, { timeout: 2000 })
+    const names = within(screen.getByRole('tabpanel'))
+      .getAllByRole('button')
+      .map((button) => button.textContent)
+    expect(names).toEqual(['Abe', 'Ada', 'Alma'])
   })
 
   it('makes each found person a button that can be chosen from the keyboard', async () => {

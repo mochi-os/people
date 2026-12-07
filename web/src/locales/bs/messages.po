@@ -43,6 +43,7 @@ msgstr "(vi)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[nije postavljeno]"
@@ -62,7 +63,7 @@ msgstr "{0, plural, one {# datoteka promijenjena} few {# datoteke promijenjene} 
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# rezultat} few {# rezultata} other {# rezultata}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -96,10 +97,6 @@ msgstr "{count, plural, one {#sedm} other {#sedm}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} do {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Naziv {entityLabel}"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -336,10 +333,6 @@ msgctxt "postal"
 msgid "Address"
 msgstr "Adresa"
 
-#: src/components/layout/people-layout.tsx
-msgid "address book"
-msgstr "adresar"
-
 #: src/features/contacts/panel.tsx
 msgid "Address book"
 msgstr "Adresar"
@@ -394,13 +387,14 @@ msgstr "Svi pozivi su otkazani"
 msgid "All invitations declined"
 msgstr "Svi pozivi su odbijeni"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Dozvoli svima da traže {entityLabel}"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Dozvoli sortiranje po"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Jantarna"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -540,10 +534,18 @@ msgstr "Binarna datoteka nije prikazana"
 msgid "Birthday"
 msgstr "Rođendan"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Crna"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Blokiraj {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Blokiraj člana"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -560,6 +562,11 @@ msgstr "Blokirana navigacija na nepouzdani link"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blokovi"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Plava"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -714,9 +721,15 @@ msgstr "Odaberite jezik"
 msgid "City"
 msgstr "Grad"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Klasa"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -724,10 +737,6 @@ msgstr "Grad"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Očisti"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Očisti sve"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/contacts/add-dialog.tsx
@@ -747,13 +756,9 @@ msgstr "Zatvori"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Zatvori navigaciju"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Zatvori panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -877,10 +882,6 @@ msgstr "Sadržaj nije pronađen."
 msgid "Content not modified"
 msgstr "Sadržaj nije izmijenjen"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Kontekstualne informacije i detalji."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Nastavi"
@@ -957,14 +958,11 @@ msgstr "Država"
 msgid "Create"
 msgstr "Kreiraj"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Kreiraj {entityLabel}"
-
 #: src/features/contacts/add-dialog.tsx
 msgid "Create a contact, or find someone on Mochi."
 msgstr "Kreirajte kontakt ili pronađite nekoga na Mochi."
 
+#: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 msgid "Create address book"
@@ -1008,14 +1006,15 @@ msgstr "Kreiranje kontakta..."
 msgid "Creating group..."
 msgstr "Kreiranje grupe..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Trenutna lokacija"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Prilagođeno"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Cijan"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1211,10 +1210,6 @@ msgstr "Opis"
 msgid "Details"
 msgstr "Detalji"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Panel s detaljima"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1284,6 +1279,10 @@ msgstr "Preuzmi"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Preuzimanje nije uspjelo"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplicirao"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1455,6 +1454,10 @@ msgstr "Kreiranje kontakta nije uspjelo"
 #: src/features/groups/group-dialog.tsx
 msgid "Failed to create group"
 msgstr "Kreiranje grupe nije uspjelo"
+
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Kreiranje stavke nije uspjelo"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1709,6 +1712,11 @@ msgstr "Iz teme"
 msgid "Go back"
 msgstr "Nazad"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Zelena"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 #: src/features/groups/group-detail.tsx
 #: src/features/groups/group-detail.tsx
@@ -1756,6 +1764,10 @@ msgstr "Grupe"
 msgid "Handle"
 msgstr "Korisničko ime"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Heksadecimalni kod"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "Historija"
@@ -1777,6 +1789,8 @@ msgid "Hot"
 msgstr "Vruće"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1911,6 +1925,10 @@ msgstr "Posljednje korišteno {0}"
 msgid "Layout"
 msgstr "Izgled"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Samo slova, brojevi, crtice i donje crte"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Samo slova, brojevi, razmaci, crtice i kose crte"
@@ -1920,6 +1938,8 @@ msgid "Light"
 msgstr "Svijetla"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Veze"
@@ -2021,6 +2041,7 @@ msgid "Members count"
 msgstr "Broj članova"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Meni"
 
@@ -2091,9 +2112,19 @@ msgstr "Ponedjeljak"
 msgid "Month"
 msgstr "Mjesec"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Više akcija"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Više opcija"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Premjesti u"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2111,6 +2142,7 @@ msgstr "Premještanje na {0}"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/components/layout/people-layout.tsx
 #: src/features/groups/group-dialog.tsx
 msgid "Name"
@@ -2127,10 +2159,14 @@ msgid "Name cannot contain < or > characters"
 msgstr "Naziv ne smije sadržavati znakove < ili >"
 
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-#: src/features/contacts/panel.tsx
 #: src/features/groups/group-dialog.tsx
 msgid "Name is required"
 msgstr "Naziv je obavezan"
+
+#: src/features/contacts/panel.tsx
+msgctxt "person"
+msgid "Name is required"
+msgstr "Ime je obavezno"
 
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name must be 1000 characters or less"
@@ -2314,6 +2350,7 @@ msgstr "Nema pregleda"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2383,10 +2420,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Broj"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Uključeno"
-
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ups! Stranica nije pronađena!"
@@ -2399,7 +2432,6 @@ msgstr "Otvori radnje"
 msgid "Open menu"
 msgstr "Otvori meni"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Otvori navigaciju"
@@ -2430,6 +2462,11 @@ msgstr "Naziv opcije"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Opcije"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Narandžasta"
 
 #: src/features/contacts/panel.tsx
 msgid "Organisation"
@@ -2493,6 +2530,11 @@ msgstr "Na čekanju"
 #: src/components/layout/people-layout.tsx
 msgid "People"
 msgstr "Ljudi"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Ružičasta"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2578,6 +2620,10 @@ msgid "Profile saved"
 msgstr "Profil sačuvan"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Prompt vraćen na zadano"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Prompt sačuvan"
 
@@ -2626,6 +2672,11 @@ msgstr "Snimanje nije uspjelo. Pokušajte ponovo."
 msgid "Recording produced no audio"
 msgstr "Snimak ne sadrži zvuk"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Crvena"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Preusmjeravanje na prijavu."
@@ -2671,6 +2722,7 @@ msgstr "Podsjetnik"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/contacts/panel.tsx
@@ -2683,14 +2735,7 @@ msgstr "Ukloni"
 msgid "Remove {0}"
 msgstr "Ukloni {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Ukloni {0} filter"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2745,6 +2790,7 @@ msgstr "Ukloni radno mjesto"
 msgid "Remove link"
 msgstr "Ukloni vezu"
 
+#: ../../../lib/web/src/components/member-list.tsx
 #: src/features/groups/group-detail.tsx
 #: src/features/groups/group-detail.tsx
 msgid "Remove member"
@@ -2816,10 +2862,11 @@ msgstr "Ponavlja se"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Odgovori"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Odgovori na {0}"
@@ -2870,12 +2917,9 @@ msgid "RSS access revoked"
 msgstr "RSS pristup opozvan"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS kanal"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL kopiran u međuspremnik"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2926,7 +2970,6 @@ msgstr "Čuvanje..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3125,6 +3168,11 @@ msgstr "Odjavljivanje..."
 msgid "Single line of text only"
 msgstr "Samo jedan red teksta"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Škriljasto siva"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3232,6 +3280,11 @@ msgstr "Oznaka mora imati najviše 50 znakova"
 msgid "Tags"
 msgstr "Tagovi"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Plavozelena"
+
 #: src/features/contacts/panel.tsx
 msgid "Telephone"
 msgstr "Telefon"
@@ -3330,13 +3383,6 @@ msgstr "Za"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Uključi/isključi odjeljak"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Prebaci bočnu traku"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3446,9 +3492,10 @@ msgstr "Sjedinjene Države"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3565,6 +3612,11 @@ msgstr "Pregledaj i uredi detalje stavke"
 msgid "View controls"
 msgstr "Kontrole pregleda"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Ljubičasta"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Snimanje glasa nije podržano u ovom pregledniku"
@@ -3575,7 +3627,6 @@ msgid "Watch"
 msgstr "Prati"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Praćeno"
 
@@ -3591,6 +3642,11 @@ msgstr "Poslali smo kod za potvrdu na <0>{0}</0>. Unesite kod ispod da potvrdite
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Srijeda"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Bijela"
 
 #: src/features/contacts/fields.tsx
 msgctxt "contact type"

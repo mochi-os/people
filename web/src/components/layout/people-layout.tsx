@@ -84,9 +84,17 @@ function profileIcon(identityId: string, version = ''): React.FC {
 function PeopleLayoutInner() {
   const { t } = useLingui()
   const { formatNumber } = useFormat()
-  const { data: groups, isLoading: groupsLoading } = useGroupsQuery()
-  const { data: contactsData } = useContactsQuery()
-  const { data: booksData } = useBooksQuery()
+  // A person's public page is drawn in this layout for anyone, and the
+  // user's own groups, contacts and books are asked for only when there is a
+  // user: for an anonymous visitor each would be refused.
+  const signedIn = useAuthStore((s) => Boolean(s.token || s.identity))
+  const { data: groups, isLoading: groupsLoading } = useGroupsQuery({
+    enabled: signedIn,
+  })
+  const { data: contactsData } = useContactsQuery(undefined, {
+    enabled: signedIn,
+  })
+  const { data: booksData } = useBooksQuery({ enabled: signedIn })
   const myIdentity = useAuthStore((s) => s.identity)
   const { data: myInformation } = usePersonInformationQuery(myIdentity)
   const matchRoute = useMatchRoute()
@@ -261,7 +269,7 @@ function PeopleLayoutInner() {
         hideTrigger
         icon={BookUser}
         title={t`Create address book`}
-        entityLabel={t`address book`}
+        submitLabel={t`Create address book`}
         showDescription={false}
         onSubmit={createBook}
         isPending={createBookMutation.isPending}

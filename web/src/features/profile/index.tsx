@@ -50,6 +50,7 @@ import {
 import { personAsset } from '@/api/endpoints'
 import type { PersonInformation } from '@/api/types/person'
 import { formatFingerprint } from '@/lib/fingerprint'
+import { PROFILE_MAX, profileLength } from '@/lib/profile'
 import { profileLink } from '@/lib/profile-link'
 import { resizeImage, SLOT_RESIZE } from '@/lib/resize-image'
 import {
@@ -62,18 +63,6 @@ import {
   useUploadImageMutation,
 } from '@/hooks/usePerson'
 import { ProfileView } from './profile-view'
-
-// Matches the server cap (_PROFILE_MAX = 100 * 1024 in people.star).
-export const PROFILE_MAX = 100 * 1024
-
-// A profile's length as the server counts it: in code points, so an emoji or
-// any other character past the Basic Multilingual Plane counts once, not as
-// the two UTF-16 units of `text.length`.
-export function profileLength(text: string): number {
-  let count = 0
-  for (const _ of text) count++
-  return count
-}
 
 const ACCENT_PATTERN = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
 

@@ -829,7 +829,7 @@ export function ContactPanel({
             />
             {form.name.trim() === '' && id && (
               <p className='text-destructive mt-1 text-xs'>
-                <Trans>Name is required</Trans>
+                <Trans context='person'>Name is required</Trans>
               </p>
             )}
           </Field>

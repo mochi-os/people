@@ -7,7 +7,8 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PublicProfile, connection } from './public'
+import { connection } from '@/lib/profile'
+import { PublicProfile } from './public'
 
 const calls = vi.hoisted(() => ({
   information: vi.fn(),

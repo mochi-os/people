@@ -24,10 +24,11 @@ const groupKeys = {
   detail: (id: string) => ['groups', id] as const,
 }
 
-export const useGroupsQuery = () =>
+export const useGroupsQuery = (options?: { enabled?: boolean }) =>
   useQuery<Group[]>({
     queryKey: groupKeys.all(),
     queryFn: () => groupsApi.list(),
+    enabled: options?.enabled ?? true,
   })
 
 export const useGroupQuery = (id: string) =>

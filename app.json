@@ -8,6 +8,7 @@
 	"version": "4.5",
 	"label": "app.name",
 	"classes": ["person", "book"],
+	"domains": ["person"],
 	"paths": ["people"],
 	// "books" arrived with books/versions: a caller asks mochi.service.exists
 	// for it to tell a people app that answers the function from one that
@@ -20,7 +21,7 @@
 	"require": {"version": {"minimum": "2.0.23"}},
 
 	"database": {
-		"schema": 18,
+		"schema": 19,
 		"file": "people.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"},
@@ -34,7 +35,10 @@
 		"": {"file": "web/dist/index.html"},
 		"assets": {"files": "web/dist/assets"},
 		"images": {"files": "web/dist/images"},
-		"contacts": {"file": "web/dist/index.html"},
+		// The signed-in pages, declared so each sends a signed-out visitor to
+		// sign in, as the person route below, public, would not.
+		"invitations": {"file": "web/dist/index.html"},
+		"profile": {"file": "web/dist/index.html"},
 		"contacts/:id": {"file": "web/dist/index.html"},
 		"books/:id": {"file": "web/dist/index.html"},
 		"-/contacts": {"function": "action_contacts", "read": true},
@@ -64,7 +68,6 @@
 		"-/token/create": {"function": "action_token_create"},
 		"-/token/list": {"function": "action_token_list", "read": true},
 		"-/token/delete": {"function": "action_token_delete"},
-		"groups": {"file": "web/dist/index.html"},
 		"groups/:id": {"file": "web/dist/index.html"},
 		"-/groups/list": {"function": "action_groups", "read": true},
 		"-/groups/get": {"function": "action_group_get"},

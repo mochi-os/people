@@ -156,6 +156,12 @@ describe('people route loaders', () => {
     expect(state.asked).toEqual([])
   })
 
+  it("the layout's asks for nothing when nobody is signed in", () => {
+    useAuthStore.setState({ token: '', identity: '' })
+    load(layout, client())
+    expect(state.asked).toEqual([])
+  })
+
   it("a person's page asks for that person", async () => {
     const queryClient = client()
     load(person, queryClient, { personId: 'abcdefghi' })

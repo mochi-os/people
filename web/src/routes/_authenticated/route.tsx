@@ -23,14 +23,17 @@ export const Route = createFileRoute('/_authenticated')({
   // than once the layout has mounted: the contacts and books also fill the
   // contacts, book and invitations pages, and the user's own information the
   // profile page. Not awaited: the hooks join it. A host routed to a person
-  // has no sidebar and answers none of these, so asks for none.
+  // has no sidebar and answers none of these, so asks for none; nor is there
+  // a user's own anything to ask for when nobody is signed in (a person's
+  // public page), the same test the layout's hooks use.
   loader: ({ context }) => {
     if (getDomainEntity()) return
+    const { token, identity } = useAuthStore.getState()
+    if (!token && !identity) return
     const { queryClient } = context
     void queryClient.prefetchQuery(contactsQuery())
     void queryClient.prefetchQuery(booksQuery())
     void queryClient.prefetchQuery(groupsQuery())
-    const identity = useAuthStore.getState().identity
     if (identity) {
       void queryClient.prefetchQuery(personInformationQuery(identity))
     }

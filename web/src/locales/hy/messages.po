@@ -43,6 +43,7 @@ msgstr "(դուք)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[չի սահմանվել]"
@@ -62,7 +63,7 @@ msgstr "{0, plural, one {# ֆայլ փոխվել է} other {# ֆայլ փոխվ�
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# արդյունք} other {# արդյունք}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -96,10 +97,6 @@ msgstr "{count, plural, one {#շաբ} other {#շաբ}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from}-ից մինչև {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}-ի անունը"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -336,10 +333,6 @@ msgctxt "postal"
 msgid "Address"
 msgstr "Հասցե"
 
-#: src/components/layout/people-layout.tsx
-msgid "address book"
-msgstr "հասցեագիրք"
-
 #: src/features/contacts/panel.tsx
 msgid "Address book"
 msgstr "Հասցեագիրք"
@@ -394,13 +387,14 @@ msgstr "Բոլոր հրավերները չեղարկված են"
 msgid "All invitations declined"
 msgstr "Բոլոր հրավերները մերժված են"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Թույլատրել բոլորին որոնել {entityLabel}"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Թույլատրել տեսակավորել ըստ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Սաթագույն"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -540,10 +534,18 @@ msgstr "Երկուական ֆայլը չի ցուցադրվում"
 msgid "Birthday"
 msgstr "Ծննդյան օր"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Սև"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Արգելափակել {name}-ին"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Արգելափակել անդամին"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -560,6 +562,11 @@ msgstr "Արգելափակվեց անցումը անվստահելի հղման"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Արգելափակումներ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Կապույտ"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -714,9 +721,15 @@ msgstr "Ընտրել լեզուն"
 msgid "City"
 msgstr "Քաղաք"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Դաս"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -724,10 +737,6 @@ msgstr "Քաղաք"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Մաքրել"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Մաքրել ամենը"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/contacts/add-dialog.tsx
@@ -747,13 +756,9 @@ msgstr "Փակել"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Փակել նավարկումը"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Փակել վահանակը"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -877,10 +882,6 @@ msgstr "Բովանդակությունը չի գտնվել։"
 msgid "Content not modified"
 msgstr "Բովանդակությունը փոփոխված չէ"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Համատեքստային տեղեկություններ և մանրամասներ։"
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Շարունակել"
@@ -902,6 +903,7 @@ msgid "Copied"
 msgstr "Պատճենվեց"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Պատճենվեց սեղմատախտակին"
@@ -956,14 +958,11 @@ msgstr "Երկիր"
 msgid "Create"
 msgstr "Ստեղծել"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Ստեղծել {entityLabel}"
-
 #: src/features/contacts/add-dialog.tsx
 msgid "Create a contact, or find someone on Mochi."
 msgstr "Ստեղծեք կոնտակտ կամ գտեք որևէ մեկին Mochi-ում։"
 
+#: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 msgid "Create address book"
@@ -1007,14 +1006,15 @@ msgstr "Կոնտակտը ստեղծվում է..."
 msgid "Creating group..."
 msgstr "Խումբ է ստեղծվում..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Ընթացիկ վայրը"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Հատուկ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Ցիան"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1210,10 +1210,6 @@ msgstr "Նկարագրություն"
 msgid "Details"
 msgstr "Մանրամասներ"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Մանրամասների վահանակ"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1283,6 +1279,10 @@ msgstr "Ներբեռնել"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Ներբեռնումը ձախողվեց"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Կրկնօրինակված է՝"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1436,6 +1436,7 @@ msgid "Failed to connect device"
 msgstr "Չհաջողվեց միացնել սարքը"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/profile/index.tsx
@@ -1454,8 +1455,13 @@ msgstr "Չհաջողվեց ստեղծել կոնտակտը"
 msgid "Failed to create group"
 msgstr "Չհաջողվեց ստեղծել խումբը"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Չհաջողվեց ստեղծել տարրը"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Չհաջողվեց ստեղծել հղումը"
 
@@ -1675,10 +1681,6 @@ msgstr "Հարթ"
 msgid "Forename"
 msgstr "Անուն"
 
-#: src/features/profile/profile-view.tsx
-msgid "Forums"
-msgstr "Ֆորումներ"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Friday"
 msgstr "Ուրբաթ"
@@ -1709,6 +1711,11 @@ msgstr "Թեմայից"
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Go back"
 msgstr "Հետ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Կանաչ"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 #: src/features/groups/group-detail.tsx
@@ -1757,6 +1764,10 @@ msgstr "Խմբեր"
 msgid "Handle"
 msgstr "Օգտանուն"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Տասնվեցական կոդ"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "Պատմություն"
@@ -1778,6 +1789,8 @@ msgid "Hot"
 msgstr "Թեժ"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1912,6 +1925,10 @@ msgstr "Վերջին օգտագործումը՝ {0}"
 msgid "Layout"
 msgstr "Դասավորություն"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Միայն տառեր, թվեր, գծիկներ և ընդգծումներ"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Միայն տառեր, թվեր, բացատներ, գծիկներ և շեղագծեր"
@@ -1920,11 +1937,9 @@ msgstr "Միայն տառեր, թվեր, բացատներ, գծիկներ և շ�
 msgid "Light"
 msgstr "Լուսավոր"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Հղում"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Հղումներ"
@@ -2026,6 +2041,7 @@ msgid "Members count"
 msgstr "Անդամների քանակ"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Մենյու"
 
@@ -2096,9 +2112,19 @@ msgstr "Երկուշաբթի"
 msgid "Month"
 msgstr "Ամիս"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Լրացուցիչ գործողություններ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Լրացուցիչ ընտրանքներ"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Տեղափոխել"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2116,6 +2142,7 @@ msgstr "Տեղափոխվում է {0}"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/components/layout/people-layout.tsx
 #: src/features/groups/group-dialog.tsx
 msgid "Name"
@@ -2132,8 +2159,12 @@ msgid "Name cannot contain < or > characters"
 msgstr "Անունը չի կարող պարունակել < կամ > նիշերը"
 
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-#: src/features/contacts/panel.tsx
 #: src/features/groups/group-dialog.tsx
+msgid "Name is required"
+msgstr "Անունը պարտադիր է"
+
+#: src/features/contacts/panel.tsx
+msgctxt "person"
 msgid "Name is required"
 msgstr "Անունը պարտադիր է"
 
@@ -2315,6 +2346,7 @@ msgstr "Դիտումներ չկան"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2384,10 +2416,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Համար"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Միացված"
-
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ուփ։ Էջը չի գտնվել։"
@@ -2400,7 +2428,6 @@ msgstr "Բացել գործողությունները"
 msgid "Open menu"
 msgstr "Բացել մենյուն"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Բացել նավիգացիան"
@@ -2431,6 +2458,11 @@ msgstr "Տարբերակի անունը"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Տարբերակներ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Նարնջագույն"
 
 #: src/features/contacts/panel.tsx
 msgid "Organisation"
@@ -2494,6 +2526,11 @@ msgstr "Սպասվող"
 #: src/components/layout/people-layout.tsx
 msgid "People"
 msgstr "Մարդիկ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Վարդագույն"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2579,6 +2616,10 @@ msgid "Profile saved"
 msgstr "Պրոֆիլը պահպանվեց"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Հուշումը վերականգնվեց լռելյայնին"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Հուշումը պահպանվեց"
 
@@ -2627,6 +2668,11 @@ msgstr "Ձայնագրումը ձախողվեց։ Կրկին փորձեք։"
 msgid "Recording produced no audio"
 msgstr "Ձայնագրությունը ձայն չի պարունակում"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Կարմիր"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Վերահղում մուտք էջ։"
@@ -2672,6 +2718,7 @@ msgstr "Հիշեցում"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/contacts/panel.tsx
@@ -2684,14 +2731,7 @@ msgstr "Հեռացնել"
 msgid "Remove {0}"
 msgstr "Հեռացնել {0}-ը"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Հեռացնել {0} զտիչը"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2746,6 +2786,7 @@ msgstr "Հեռացնել պաշտոնը"
 msgid "Remove link"
 msgstr "Հեռացնել հղումը"
 
+#: ../../../lib/web/src/components/member-list.tsx
 #: src/features/groups/group-detail.tsx
 #: src/features/groups/group-detail.tsx
 msgid "Remove member"
@@ -2817,10 +2858,11 @@ msgstr "Կրկնվում է"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Պատասխանել"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Պատասխանել {0}-ին"
@@ -2871,12 +2913,9 @@ msgid "RSS access revoked"
 msgstr "RSS մուտքը հետ է վերցվել"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS հոսք"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL-ը պատճենվեց սեղմատախտակին"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2927,7 +2966,6 @@ msgstr "Պահպանում..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3083,6 +3121,7 @@ msgstr "Կարգավորումներ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Կիսվել"
 
@@ -3123,6 +3162,11 @@ msgstr "Դուրս է գալիս..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Միայն մեկ տող տեքստ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Թերթաքարային մոխրագույն"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3231,6 +3275,11 @@ msgstr "Պիտակը պետք է լինի առավելագույնը 50 նիշ"
 msgid "Tags"
 msgstr "Թեգեր"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Կապտականաչ"
+
 #: src/features/contacts/panel.tsx
 msgid "Telephone"
 msgstr "Հեռախոս"
@@ -3329,13 +3378,6 @@ msgstr "Ուր"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Փոխարկել բաժինը"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Փոխարկել կողագոտին"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3441,9 +3483,10 @@ msgstr "Միացյալ Նահանգներ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3560,6 +3603,11 @@ msgstr "Դիտել և խմբագրել տարրի մանրամասները"
 msgid "View controls"
 msgstr "Դիտել կառավարակետերը"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Մանուշակագույն"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Ձայնագրումն այս դիտարկիչում չի աջակցվում"
@@ -3570,7 +3618,6 @@ msgid "Watch"
 msgstr "Հետևել"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Հետևված"
 
@@ -3586,6 +3633,11 @@ msgstr "Մենք հաստատման կոդ ուղարկեցինք <0>{0}</0> հ�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Չորեքշաբթի"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Սպիտակ"
 
 #: src/features/contacts/fields.tsx
 msgctxt "contact type"

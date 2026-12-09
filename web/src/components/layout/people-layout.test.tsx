@@ -36,6 +36,9 @@ const state = vi.hoisted(() => ({
   person: '',
   // The signed-in user's queries the layout asked for, by name.
   asked: [] as string[],
+  // Whether a user is signed in: an anonymous visitor has no token and no
+  // identity.
+  signedIn: true,
 }))
 
 const routed = { id: 'routed-entity-id', fingerprint: 'routedfp' }
@@ -50,7 +53,13 @@ beforeEach(() => {
   state.page = '/_authenticated/'
   state.person = ''
   state.asked = []
+  state.signedIn = true
 })
+
+// A query the layout made, counted only when it is enabled.
+function ask(name: string, options?: { enabled?: boolean }) {
+  if (options?.enabled !== false) state.asked.push(name)
+}
 
 // A host routed to a person: every domain route names its entity.
 function entityRoute() {
@@ -62,8 +71,14 @@ function entityRoute() {
 // Delete from one, the profile entry's icon and the badges.
 vi.mock('@mochi/web', async (original) => ({
   ...(await original<typeof import('@mochi/web')>()),
-  useAuthStore: (select: (store: { identity: string }) => unknown) =>
-    select({ identity: 'me' }),
+  useAuthStore: (
+    select: (store: { identity: string; token: string }) => unknown
+  ) =>
+    select(
+      state.signedIn
+        ? { identity: 'me', token: 'token' }
+        : { identity: '', token: '' }
+    ),
   // A formatter that shows it was used, whatever the test's locale.
   useFormat: () => ({ formatNumber: (value: number) => `#${value}` }),
   isDomainEntityRouting: () => state.routed,
@@ -104,8 +119,9 @@ vi.mock('@mochi/web', async (original) => ({
     ),
 }))
 vi.mock('@/hooks/usePerson', () => ({
-  usePersonInformationQuery: () => {
-    state.asked.push('information')
+  // Enabled by its argument, as the hook is.
+  usePersonInformationQuery: (person: string) => {
+    ask('information', { enabled: Boolean(person) })
     return { data: { avatar: state.avatar } }
   },
 }))
@@ -131,12 +147,12 @@ vi.mock('@tanstack/react-router', () => ({
       params.id === state.viewing ? params : false,
 }))
 vi.mock('@/hooks/useContacts', () => ({
-  useBooksQuery: () => {
-    state.asked.push('books')
+  useBooksQuery: (options?: { enabled?: boolean }) => {
+    ask('books', options)
     return { data: { books: [book('b1', 'Family'), book('b2', 'Work')] } }
   },
-  useContactsQuery: () => {
-    state.asked.push('contacts')
+  useContactsQuery: (_book?: string, options?: { enabled?: boolean }) => {
+    ask('contacts', options)
     return { data: { contacts: [], received: state.received, sent: [] } }
   },
   useCreateBookMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -147,8 +163,8 @@ vi.mock('@/hooks/useContacts', () => ({
   useRenameBookMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 vi.mock('@/hooks/useGroups', () => ({
-  useGroupsQuery: () => {
-    state.asked.push('groups')
+  useGroupsQuery: (options?: { enabled?: boolean }) => {
+    ask('groups', options)
     return { data: [], isLoading: false }
   },
 }))
@@ -209,6 +225,16 @@ describe('PeopleLayout', () => {
     expect(new Set(state.asked)).toEqual(
       new Set(['contacts', 'books', 'groups', 'information'])
     )
+  })
+
+  // THE POINT: a person's public page is drawn in this layout for anyone, and
+  // the signed-in user's queries would each be refused for an anonymous one.
+  it('asks for none of them for an anonymous visitor on the app path', () => {
+    state.signedIn = false
+    state.page = '/_authenticated/$personId'
+    state.person = 'someone'
+    show()
+    expect(state.asked).toEqual([])
   })
 
   // THE POINT: a host routed to a person answers none of the signed-in user's

@@ -29,7 +29,10 @@ import {
 import { User, UsersRound, Search, UserPlus } from 'lucide-react'
 import { personAsset } from '@/api/endpoints'
 import type { GroupMember } from '@/api/types/groups'
-import { useSearchLocalUsersQuery } from '@/hooks/useContacts'
+import {
+  useContactsQuery,
+  useSearchLocalUsersQuery,
+} from '@/hooks/useContacts'
 import { useAddGroupMemberMutation, useGroupsQuery } from '@/hooks/useGroups'
 
 interface MemberDialogProps {
@@ -107,6 +110,10 @@ export function MemberDialog({
   } = useSearchLocalUsersQuery(debouncedSearch, {
     enabled: open && debouncedSearch.length >= 1,
   })
+  // The user's friends, offered beside the directory's people: a friend
+  // whose profile is private is in no directory, and the server takes them
+  // as members all the same.
+  const { contacts } = useContactsQuery()
 
   // Neither the group itself nor a group already in it can be added.
   const availableGroups = useMemo(() => {
@@ -115,13 +122,26 @@ export function MemberDialog({
       .filter((group) => group.id !== groupId && !taken.has(group.id))
       .sort((a, b) => naturalCompare(a.name, b.name))
   }, [groups, groupId, members])
-  const users = useMemo(
-    () =>
-      [...(searchResults?.results ?? [])].sort((a, b) =>
-        naturalCompare(a.name, b.name)
-      ),
-    [searchResults?.results]
-  )
+  const users = useMemo(() => {
+    const found = new Map(
+      (searchResults?.results ?? []).map((user) => [user.id, user])
+    )
+    const wanted = debouncedSearch.trim().toLocaleLowerCase()
+    if (wanted) {
+      for (const contact of contacts ?? []) {
+        const name = contact.name || contact.directory
+        if (
+          contact.friend &&
+          contact.person &&
+          !found.has(contact.person) &&
+          name.toLocaleLowerCase().includes(wanted)
+        ) {
+          found.set(contact.person, { id: contact.person, name })
+        }
+      }
+    }
+    return [...found.values()].sort((a, b) => naturalCompare(a.name, b.name))
+  }, [searchResults?.results, contacts, debouncedSearch])
   // Until the pause ends there is no search for what is typed, so nothing
   // may be reported as found or not found.
   const waiting = userSearch.trim() !== debouncedSearch.trim()

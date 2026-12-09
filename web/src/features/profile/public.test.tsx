@@ -7,11 +7,11 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PublicProfile, connection } from './public'
+import { connection } from '@/lib/profile'
+import { PublicProfile } from './public'
 
 const calls = vi.hoisted(() => ({
   information: vi.fn(),
-  navigate: vi.fn(),
   invite: vi.fn(),
   accept: vi.fn(),
   // The viewer: '' for an anonymous visitor.
@@ -27,7 +27,6 @@ const calls = vi.hoisted(() => ({
 
 vi.mock('@mochi/web', async (original) => ({
   ...(await original<typeof import('@mochi/web')>()),
-  shellNavigateExternal: (url: string) => calls.navigate(url),
   isDomainEntityRouting: () => calls.routed,
   getDomainEntity: () => calls.entity,
 }))
@@ -170,83 +169,6 @@ describe('PublicProfile', () => {
     expect(
       screen.getByRole('link', { name: 'XMPP · ada@example.org' })
     ).toHaveAttribute('href', 'xmpp:ada@example.org')
-  })
-
-  it("lists the person's newest forum posts and comments, each opening in forums", async () => {
-    calls.information = vi.fn().mockResolvedValue({
-      id: 'p1',
-      fingerprint: 'abcdefghi',
-      name: 'Ada Lovelace',
-      profile: '',
-      style: {},
-      avatar: '',
-      banner: '',
-      favicon: '',
-      history: [
-        {
-          kind: 'comment',
-          id: 'c1',
-          post: 'p9',
-          forum: 'f1',
-          forum_name: 'Engines',
-          fingerprint: 'fffffffff',
-          title: 'On the analytical engine',
-          body: 'It weaves algebraic patterns',
-          created: 1_700_000_100,
-          up: 0,
-          down: 0,
-        },
-        {
-          kind: 'post',
-          id: 'p8',
-          post: 'p8',
-          forum: 'f1',
-          forum_name: 'Engines',
-          fingerprint: 'fffffffff',
-          title: 'Notes on Menabrea',
-          created: 1_700_000_000,
-          up: 2,
-          down: 0,
-          comments: 1,
-        },
-      ],
-    })
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider i18n={i18n}>
-          <PublicProfile fingerprint='abcdefghi' />
-        </I18nProvider>
-      </QueryClientProvider>
-    )
-    expect(await screen.findByText('Notes on Menabrea')).toBeInTheDocument()
-    expect(screen.getByText('It weaves algebraic patterns')).toBeInTheDocument()
-    const comment = screen.getByText('On the analytical engine').closest('a')
-    expect(comment).toHaveAttribute('href', '/forums/fffffffff/p9')
-    fireEvent.click(comment!)
-    expect(calls.navigate).toHaveBeenCalledWith('/forums/fffffffff/p9')
-  })
-
-  it('shows no forums section for a person with no history', async () => {
-    calls.information = vi.fn().mockResolvedValue({
-      id: 'p1',
-      fingerprint: 'abcdefghi',
-      name: 'Ada Lovelace',
-      profile: '',
-      style: {},
-      avatar: '',
-      banner: '',
-      favicon: '',
-      history: [],
-    })
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider i18n={i18n}>
-          <PublicProfile fingerprint='abcdefghi' />
-        </I18nProvider>
-      </QueryClientProvider>
-    )
-    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
-    expect(screen.queryByTestId('profile-history')).toBeNull()
   })
 
   it('offers a signed-in stranger an invitation, sent in one tap', async () => {

@@ -7,7 +7,8 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PROFILE_MAX, Profile, profileLength } from './index'
+import { PROFILE_MAX, profileLength } from '@/lib/profile'
+import { Profile } from './index'
 
 // The profile as the server answers it; a test gives it accounts.
 const info = vi.hoisted(() => ({ data: {} as Record<string, unknown> }))

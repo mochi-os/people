@@ -18,7 +18,8 @@ import {
 } from '@/api/groups'
 import { groupKeys, groupQuery, groupsQuery } from '@/lib/queries'
 
-export const useGroupsQuery = () => useQuery(groupsQuery())
+export const useGroupsQuery = (options?: { enabled?: boolean }) =>
+  useQuery({ ...groupsQuery(), enabled: options?.enabled ?? true })
 
 export const useGroupQuery = (id: string) => useQuery(groupQuery(id))
 

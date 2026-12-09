@@ -15,8 +15,8 @@ import {
 } from '@mochi/web'
 import { Check, Send } from 'lucide-react'
 import { personAsset } from '@/api/endpoints'
-import type { Standing } from '@/api/types/contacts'
 import type { PersonInformation } from '@/api/types/person'
+import { connection } from '@/lib/profile'
 import {
   useAcceptFriendMutation,
   useInviteFriendMutation,
@@ -41,19 +41,6 @@ function PublicProfileSkeleton() {
       </div>
     </div>
   )
-}
-
-// Where the viewer stands with a person, as their own server answers for that
-// one person: a friend, an invitation either way, or neither. Their invitation
-// comes first, since accepting it is all there is to do. Null until it loads.
-export function connection(
-  standing: Standing | undefined
-): 'friend' | 'pending' | 'invited' | 'none' | null {
-  if (!standing) return null
-  if (standing.friend) return 'friend'
-  if (standing.received) return 'pending'
-  if (standing.sent) return 'invited'
-  return 'none'
 }
 
 // The friend invitation the person's page offers a signed-in visitor, as the
@@ -188,7 +175,6 @@ export function PublicProfile({ fingerprint }: { fingerprint: string }) {
       avatarUrl={avatarUrl}
       bannerUrl={bannerUrl}
       accounts={data.accounts}
-      history={data.history}
       // Where the viewer stands, and the invitation, are the viewer's own
       // class actions, which a host routed to a person does not answer.
       action={

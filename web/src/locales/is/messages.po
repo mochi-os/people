@@ -43,6 +43,7 @@ msgstr "(þú)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[ekki stillt]"
@@ -62,7 +63,7 @@ msgstr "{0, plural, one {# skrá breytt} other {# skrám breytt}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# niðurstaða} other {# niðurstöður}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -96,10 +97,6 @@ msgstr "{count, plural, one {#v} other {#v}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} til {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Nafn {entityLabel}"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -336,10 +333,6 @@ msgctxt "postal"
 msgid "Address"
 msgstr "Heimilisfang"
 
-#: src/components/layout/people-layout.tsx
-msgid "address book"
-msgstr "tengiliðaskrá"
-
 #: src/features/contacts/panel.tsx
 msgid "Address book"
 msgstr "Tengiliðaskrá"
@@ -394,13 +387,14 @@ msgstr "Öllum boðum aflýst"
 msgid "All invitations declined"
 msgstr "Öllum boðum hafnað"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Leyfa öllum að leita að {entityLabel}"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Leyfa röðun eftir"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Rafgulur"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -540,10 +534,18 @@ msgstr "Tvíundarskrá er ekki sýnd"
 msgid "Birthday"
 msgstr "Afmælisdagur"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Svartur"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Loka á {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Loka á meðlim"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -560,6 +562,11 @@ msgstr "Blokkaði leiðsögn á ótraustan tengil"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Lokar"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Blár"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -714,9 +721,15 @@ msgstr "Veldu tungumál"
 msgid "City"
 msgstr "Borg"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Flokkur"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -724,10 +737,6 @@ msgstr "Borg"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Hreinsa"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Hreinsa allt"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/contacts/add-dialog.tsx
@@ -747,13 +756,9 @@ msgstr "Loka"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Loka leiðsögn"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Loka spjaldi"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -877,10 +882,6 @@ msgstr "Efnið fannst ekki."
 msgid "Content not modified"
 msgstr "Efni ekki breytt"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Samhengisupplýsingar og smáatriði."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Halda áfram"
@@ -902,6 +903,7 @@ msgid "Copied"
 msgstr "Afritað"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Afritað á klippiborðið"
@@ -956,14 +958,11 @@ msgstr "Land"
 msgid "Create"
 msgstr "Búa til"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Búa til {entityLabel}"
-
 #: src/features/contacts/add-dialog.tsx
 msgid "Create a contact, or find someone on Mochi."
 msgstr "Búðu til tengilið eða finndu einhvern á Mochi."
 
+#: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 msgid "Create address book"
@@ -1007,14 +1006,15 @@ msgstr "Bý til tengilið..."
 msgid "Creating group..."
 msgstr "Bý til hóp..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Núverandi staðsetning"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Sérsniðið"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Grænblár"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1210,10 +1210,6 @@ msgstr "Lýsing"
 msgid "Details"
 msgstr "Smáatriði"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Smáatriðaspjald"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1283,6 +1279,10 @@ msgstr "Hlaða niður"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Niðurhal mistókst"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Tvítekið af"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1436,6 +1436,7 @@ msgid "Failed to connect device"
 msgstr "Tókst ekki að tengja tækið"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/profile/index.tsx
@@ -1454,8 +1455,13 @@ msgstr "Tókst ekki að búa til tengilið"
 msgid "Failed to create group"
 msgstr "Mistókst að búa til hóp"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Tókst ekki að búa til atriði"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Tókst ekki að búa til tengil"
 
@@ -1675,10 +1681,6 @@ msgstr "Flatt"
 msgid "Forename"
 msgstr "Eiginnafn"
 
-#: src/features/profile/profile-view.tsx
-msgid "Forums"
-msgstr "Spjallborð"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Friday"
 msgstr "Föstudagur"
@@ -1709,6 +1711,11 @@ msgstr "Frá þema"
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Go back"
 msgstr "Til baka"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Grænn"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 #: src/features/groups/group-detail.tsx
@@ -1757,6 +1764,10 @@ msgstr "Hópar"
 msgid "Handle"
 msgstr "Notandanafn"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Hex-kóði"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "Saga"
@@ -1778,6 +1789,8 @@ msgid "Hot"
 msgstr "Heitt"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "Auðkenni"
 
@@ -1912,6 +1925,10 @@ msgstr "Síðast notað {0}"
 msgid "Layout"
 msgstr "Umgjörð"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Aðeins bókstafir, tölustafir, bandstrik og undirstrik"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Aðeins bókstafir, tölur, bil, bandstrik og skástrik"
@@ -1920,11 +1937,9 @@ msgstr "Aðeins bókstafir, tölur, bil, bandstrik og skástrik"
 msgid "Light"
 msgstr "Ljóst"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Tengill"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Tenglar"
@@ -2026,6 +2041,7 @@ msgid "Members count"
 msgstr "Fjöldi meðlima"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Valmynd"
 
@@ -2096,9 +2112,19 @@ msgstr "Mánudagur"
 msgid "Month"
 msgstr "Mánuður"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Fleiri aðgerðir"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Fleiri valkostir"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Færa í"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2116,6 +2142,7 @@ msgstr "Færi á {0}"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/components/layout/people-layout.tsx
 #: src/features/groups/group-dialog.tsx
 msgid "Name"
@@ -2132,8 +2159,12 @@ msgid "Name cannot contain < or > characters"
 msgstr "Nafn má ekki innihalda stafi < eða >"
 
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-#: src/features/contacts/panel.tsx
 #: src/features/groups/group-dialog.tsx
+msgid "Name is required"
+msgstr "Nafn er nauðsynlegt"
+
+#: src/features/contacts/panel.tsx
+msgctxt "person"
 msgid "Name is required"
 msgstr "Nafn er nauðsynlegt"
 
@@ -2315,6 +2346,7 @@ msgstr "Engar skoðanir"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2384,10 +2416,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Númer"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Kveikt"
-
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Úps! Síða fannst ekki!"
@@ -2400,7 +2428,6 @@ msgstr "Opna aðgerðir"
 msgid "Open menu"
 msgstr "Opna valmynd"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Opna leiðsögn"
@@ -2431,6 +2458,11 @@ msgstr "Heiti valkosts"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Valkostir"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Appelsínugulur"
 
 #: src/features/contacts/panel.tsx
 msgid "Organisation"
@@ -2494,6 +2526,11 @@ msgstr "Í bið"
 #: src/components/layout/people-layout.tsx
 msgid "People"
 msgstr "Fólk"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Bleikur"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2579,6 +2616,10 @@ msgid "Profile saved"
 msgstr "Síða vistuð"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Hvati endurstilltur á sjálfgefið"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Hvati vistaður"
 
@@ -2627,6 +2668,11 @@ msgstr "Upptaka mistókst. Reyndu aftur."
 msgid "Recording produced no audio"
 msgstr "Upptakan innihélt ekkert hljóð"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Rauður"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Áframsendi á innskráningu."
@@ -2672,6 +2718,7 @@ msgstr "Áminning"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/contacts/panel.tsx
@@ -2684,14 +2731,7 @@ msgstr "Fjarlægja"
 msgid "Remove {0}"
 msgstr "Fjarlægja {0}"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Fjarlægja síu {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2746,6 +2786,7 @@ msgstr "Fjarlægja starfsheiti"
 msgid "Remove link"
 msgstr "Fjarlægja tengil"
 
+#: ../../../lib/web/src/components/member-list.tsx
 #: src/features/groups/group-detail.tsx
 #: src/features/groups/group-detail.tsx
 msgid "Remove member"
@@ -2817,10 +2858,11 @@ msgstr "Endurtekur sig"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Svara"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Svara {0}"
@@ -2871,12 +2913,9 @@ msgid "RSS access revoked"
 msgstr "RSS-aðgangur afturkallaður"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS-straumur"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS-vefslóð afrituð á klippiborð"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2927,7 +2966,6 @@ msgstr "Vista..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3083,6 +3121,7 @@ msgstr "Stillingar"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Deila"
 
@@ -3123,6 +3162,11 @@ msgstr "Skrái út..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Aðeins ein lína af texta"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Steingrár"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3231,6 +3275,11 @@ msgstr "Merkið má mest vera 50 stafir"
 msgid "Tags"
 msgstr "Merki"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Blágrænn"
+
 #: src/features/contacts/panel.tsx
 msgid "Telephone"
 msgstr "Sími"
@@ -3329,13 +3378,6 @@ msgstr "Til"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Víxla hluta"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Skipta hliðarstiku"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3441,9 +3483,10 @@ msgstr "Bandaríkin"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3560,6 +3603,11 @@ msgstr "Skoða og breyta upplýsingum hlutarins"
 msgid "View controls"
 msgstr "Skoða stjórntæki"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Fjólublár"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Talupptaka er ekki studd í þessum vafra"
@@ -3570,7 +3618,6 @@ msgid "Watch"
 msgstr "Fylgjast með"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Fylgst með"
 
@@ -3586,6 +3633,11 @@ msgstr "Við sendum staðfestingarkóða á <0>{0}</0>. Sláðu inn kóðann hé
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Miðvikudagur"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Hvítur"
 
 #: src/features/contacts/fields.tsx
 msgctxt "contact type"

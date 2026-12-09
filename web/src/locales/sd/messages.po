@@ -43,6 +43,7 @@ msgstr "(توهان)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[نه مقرر]"
@@ -62,7 +63,7 @@ msgstr "{0, plural, one {# فائل تبديل ٿي} other {# فائلون تب�
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# نتيجو} other {# نتيجا}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -96,10 +97,6 @@ msgstr "{count, plural, one {#ه} other {#ه}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}، {from} کان {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} جو نالو"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -336,10 +333,6 @@ msgctxt "postal"
 msgid "Address"
 msgstr "پتو"
 
-#: src/components/layout/people-layout.tsx
-msgid "address book"
-msgstr "ايڊريس بڪ"
-
 #: src/features/contacts/panel.tsx
 msgid "Address book"
 msgstr "ايڊريس بڪ"
@@ -394,13 +387,14 @@ msgstr "سڀ دعوتون منسوخ ٿيون"
 msgid "All invitations declined"
 msgstr "سڀ دعوتون رد ٿيون"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "سڀ ڪنهن کي {entityLabel} ڳولڻ جي اجازت ڏيو"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "ترتيب جي اجازت ڏيو"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "ڪهربائي"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -540,10 +534,18 @@ msgstr "بائنري فائل نه ڏيکاري وئي"
 msgid "Birthday"
 msgstr "سالگره"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "ڪارو"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name} کي بلاڪ ڪريو"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "ميمبر کي بلاڪ ڪريو"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -560,6 +562,11 @@ msgstr "غير قابل اعتماد لنڪ ڏانهن ناقابل اعتماد
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "بلاڪ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "نيرو"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -714,9 +721,15 @@ msgstr "ٻولي چونڊيو"
 msgid "City"
 msgstr "شهر"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "ڪلاس"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -724,10 +737,6 @@ msgstr "شهر"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "صاف ڪريو"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "سڀ صاف ڪريو"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/contacts/add-dialog.tsx
@@ -747,13 +756,9 @@ msgstr "بند ڪريو"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "نيويگيشن بند ڪريو"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "پينل بند ڪريو"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -877,10 +882,6 @@ msgstr "مواد نه مليو."
 msgid "Content not modified"
 msgstr "مواد تبديل نه ٿيو"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "حوالي جي معلومات ۽ تفصيل."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "جاري رکو"
@@ -902,6 +903,7 @@ msgid "Copied"
 msgstr "ڪاپي ٿيو"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ڪلپ بورڊ تي ڪاپي ٿيو"
@@ -956,14 +958,11 @@ msgstr "ملڪ"
 msgid "Create"
 msgstr "ٺاهيو"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} ٺاهيو"
-
 #: src/features/contacts/add-dialog.tsx
 msgid "Create a contact, or find someone on Mochi."
 msgstr "رابطو ٺاهيو، يا Mochi تي ڪنهن کي ڳوليو."
 
+#: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 msgid "Create address book"
@@ -1007,14 +1006,15 @@ msgstr "رابطو ٺاهيو پيو وڃي..."
 msgid "Creating group..."
 msgstr "گروپ ٺاهي رهيو آهي..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "موجوده جڳھ"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "ڪسٽم"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "آسماني"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1210,10 +1210,6 @@ msgstr "تفصيل"
 msgid "Details"
 msgstr "تفصيل"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "تفصيل پينل"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1283,6 +1279,10 @@ msgstr "ڊائون لوڊ"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ڊائون لوڊ ناڪام ٿيو"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "نقل ڪندڙ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1436,6 +1436,7 @@ msgid "Failed to connect device"
 msgstr "ڊوائيس ڳنڍڻ ۾ ناڪامي"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/profile/index.tsx
@@ -1454,8 +1455,13 @@ msgstr "رابطو ٺاهڻ ۾ ناڪام"
 msgid "Failed to create group"
 msgstr "گروپ ٺاهڻ ۾ ناڪام"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "شيءِ ٺاهڻ ۾ ناڪام"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "لنڪ ٺاهڻ ۾ ناڪام"
 
@@ -1675,10 +1681,6 @@ msgstr "هموار"
 msgid "Forename"
 msgstr "پهريون نالو"
 
-#: src/features/profile/profile-view.tsx
-msgid "Forums"
-msgstr "فورمز"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Friday"
 msgstr "جمعو"
@@ -1709,6 +1711,11 @@ msgstr "ٿيم کان"
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Go back"
 msgstr "واپس"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "سائو"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 #: src/features/groups/group-detail.tsx
@@ -1757,6 +1764,10 @@ msgstr "گروپ"
 msgid "Handle"
 msgstr "هينڊل"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "هيڪس ڪوڊ"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "تاريخ"
@@ -1778,6 +1789,8 @@ msgid "Hot"
 msgstr "گرم"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "سڃاڻپ"
 
@@ -1912,6 +1925,10 @@ msgstr "{0} آخري ڀيرو استعمال ٿيو"
 msgid "Layout"
 msgstr "ليئوٽ"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "صرف اکر، انگ، هائفن ۽ انڊر اسڪور"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "رڳو اکر، انگ، خالي جايون، ڊيش ۽ ترڇيون ليڪون"
@@ -1920,11 +1937,9 @@ msgstr "رڳو اکر، انگ، خالي جايون، ڊيش ۽ ترڇيون ل
 msgid "Light"
 msgstr "روشن"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "لنڪ"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "لنڪس"
@@ -2026,6 +2041,7 @@ msgid "Members count"
 msgstr "ميمبرن جو تعداد"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "مينيو"
 
@@ -2096,9 +2112,19 @@ msgstr "سومر"
 msgid "Month"
 msgstr "مهينو"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "وڌيڪ عمل"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "وڌيڪ اختيار"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "ڏانهن منتقل ڪريو"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2116,6 +2142,7 @@ msgstr "{0} ڏانهن منتقل ٿي رهيو آهي"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/components/layout/people-layout.tsx
 #: src/features/groups/group-dialog.tsx
 msgid "Name"
@@ -2132,8 +2159,12 @@ msgid "Name cannot contain < or > characters"
 msgstr "نالي ۾ < يا > اکر شامل نه ٿي سگھن ٿا"
 
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-#: src/features/contacts/panel.tsx
 #: src/features/groups/group-dialog.tsx
+msgid "Name is required"
+msgstr "نالو گهربل آهي"
+
+#: src/features/contacts/panel.tsx
+msgctxt "person"
 msgid "Name is required"
 msgstr "نالو گهربل آهي"
 
@@ -2315,6 +2346,7 @@ msgstr "ڪا ڏيک نه آهي"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2384,10 +2416,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "نمبر"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "آن"
-
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "افسوس! صفحو نه مليو!"
@@ -2400,7 +2428,6 @@ msgstr "ڪارروايون کوليو"
 msgid "Open menu"
 msgstr "مينيو کوليو"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "نيويگيشن کوليو"
@@ -2431,6 +2458,11 @@ msgstr "اختيار جو نالو"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "اختيار"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "نارنگي"
 
 #: src/features/contacts/panel.tsx
 msgid "Organisation"
@@ -2494,6 +2526,11 @@ msgstr "زير التوا"
 #: src/components/layout/people-layout.tsx
 msgid "People"
 msgstr "ماڻهو"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "گلابي"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2579,6 +2616,10 @@ msgid "Profile saved"
 msgstr "پروفائيل محفوظ ٿيو"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "پرامپٽ ڊفالٽ تي ري سيٽ ٿيو"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "پرامپٽ محفوظ ٿيو"
 
@@ -2627,6 +2668,11 @@ msgstr "رڪارڊنگ ناڪام ٿي. مهرباني ڪري ٻيهر ڪوشش 
 msgid "Recording produced no audio"
 msgstr "رڪارڊنگ ۾ ڪو آواز ناهي"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "ڳاڙهو"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "لاگ ان ڏانهن ريڊائريڪٽ ٿي رهيو آهي."
@@ -2672,6 +2718,7 @@ msgstr "ياددهاني"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/contacts/panel.tsx
@@ -2684,14 +2731,7 @@ msgstr "هٽايو"
 msgid "Remove {0}"
 msgstr "{0} هٽايو"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} فلٽر هٽايو"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2746,6 +2786,7 @@ msgstr "عهدو هٽايو"
 msgid "Remove link"
 msgstr "لنڪ هٽايو"
 
+#: ../../../lib/web/src/components/member-list.tsx
 #: src/features/groups/group-detail.tsx
 #: src/features/groups/group-detail.tsx
 msgid "Remove member"
@@ -2817,10 +2858,11 @@ msgstr "ورجائي ٿو"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "جواب"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "{0} کي جواب ڏيو"
@@ -2871,12 +2913,9 @@ msgid "RSS access revoked"
 msgstr "RSS رسائي واپس ورتي وئي"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS فيڊ"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL ڪلپ بورڊ تي ڪاپي ٿيو"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2927,7 +2966,6 @@ msgstr "محفوظ ٿي رهيو آهي..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -3083,6 +3121,7 @@ msgstr "سيٽنگون"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "شيئر ڪريو"
 
@@ -3123,6 +3162,11 @@ msgstr "سائن آئوٽ ٿي رهيو آھي..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "صرف ٽيڪسٽ جي ھڪ سٽ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "سليٽي"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3231,6 +3275,11 @@ msgstr "ٽيگ 50 اکر يا گھٽ ھجڻ گھرجي"
 msgid "Tags"
 msgstr "ٽيگ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "نيرو سائو"
+
 #: src/features/contacts/panel.tsx
 msgid "Telephone"
 msgstr "فون"
@@ -3329,13 +3378,6 @@ msgstr "ڏانھن"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "سيڪشن ٽوگل ڪريو"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "سائڊبار ٽوگل ڪريو"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3441,9 +3483,10 @@ msgstr "آمريڪا"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3560,6 +3603,11 @@ msgstr "شيء جا تفصيل ڏسو ۽ ايڊٽ ڪريو"
 msgid "View controls"
 msgstr "ڏيک ڪنٽرول"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "واڱڻائي"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "هن برائوزر ۾ آواز جي رڪارڊنگ جي سهولت ناهي"
@@ -3570,7 +3618,6 @@ msgid "Watch"
 msgstr "ڏسو"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "ڏٺو"
 
@@ -3586,6 +3633,11 @@ msgstr "اسان تصديقي ڪوڊ <0>{0}</0> تي موڪليو. پنھنجو 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "اربع"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "اڇو"
 
 #: src/features/contacts/fields.tsx
 msgctxt "contact type"

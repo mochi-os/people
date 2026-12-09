@@ -59,9 +59,15 @@ const useContactPhotos = (listed: number) => {
   })
 }
 
-export const useContactsQuery = (book?: string) => {
+export const useContactsQuery = (
+  book?: string,
+  options?: { enabled?: boolean }
+) => {
   const { data, dataUpdatedAt, isLoading, isError, error, refetch } =
-    useQueryWithError(contactsQuery())
+    useQueryWithError({
+      ...contactsQuery(),
+      enabled: options?.enabled ?? true,
+    })
   useContactPhotos(dataUpdatedAt)
 
   const contacts = book
@@ -103,7 +109,8 @@ export const useMergePreviewMutation = () =>
       contactsApi.get(contact, source),
   })
 
-export const useBooksQuery = () => useQuery(booksQuery())
+export const useBooksQuery = (options?: { enabled?: boolean }) =>
+  useQuery({ ...booksQuery(), enabled: options?.enabled ?? true })
 
 export const useSearchDirectoryQuery = (
   query: string,

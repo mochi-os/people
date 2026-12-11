@@ -122,7 +122,9 @@ describe('endpoints', () => {
   })
 })
 
-const refused = ['../delete', 'a/b', '.', '..', '']
+// Core keeps an encoded slash inside its segment, so only the dot segments
+// and the empty id are refused.
+const refused = ['.', '..', '']
 
 describe("a person's id", () => {
   // One builder of each shape: a person's action, and a person's image with
@@ -168,9 +170,17 @@ describe("a person's id", () => {
       )
     })
 
+    it('keeps a slash or a climb inside its segment', async () => {
+      const endpoints = await load('/people')
+      expect(build(endpoints, '../delete')).toBe(
+        before.replace('p1', '..%2Fdelete')
+      )
+      expect(build(endpoints, 'a/b')).toBe(before.replace('p1', 'a%2Fb'))
+    })
+
     it('refuses under domain routing too', async () => {
       const endpoints = await load('', true)
-      expect(() => build(endpoints, '../delete')).toThrow(/path: refused/)
+      expect(() => build(endpoints, '..')).toThrow(/path: refused/)
     })
   })
 
@@ -195,5 +205,13 @@ describe('personAsset', () => {
     await load('/people')
     const { personAsset } = await import('./endpoints')
     expect(personAsset(value, 'style')).toBeUndefined()
+  })
+
+  it('keeps a climb inside its segment', async () => {
+    await load('/people')
+    const { personAsset } = await import('./endpoints')
+    expect(personAsset('../delete', 'style')).toBe(
+      '/people/..%2Fdelete/-/style'
+    )
   })
 })

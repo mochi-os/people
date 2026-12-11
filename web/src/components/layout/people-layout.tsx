@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useEffect, useMemo, useState } from 'react'
-import { useMatchRoute, useNavigate } from '@tanstack/react-router'
+import { useMatches, useMatchRoute, useNavigate } from '@tanstack/react-router'
 import { plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
@@ -19,7 +19,9 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   Button,
+  NotFoundError,
   useAuthStore,
+  getDomainEntity,
   getErrorMessage,
   naturalCompare,
   toastAction,
@@ -82,9 +84,17 @@ function profileIcon(identityId: string, version = ''): React.FC {
 function PeopleLayoutInner() {
   const { t } = useLingui()
   const { formatNumber } = useFormat()
-  const { data: groups, isLoading: groupsLoading } = useGroupsQuery()
-  const { data: contactsData } = useContactsQuery()
-  const { data: booksData } = useBooksQuery()
+  // A person's public page is drawn in this layout for anyone, and the
+  // user's own groups, contacts and books are asked for only when there is a
+  // user: for an anonymous visitor each would be refused.
+  const signedIn = useAuthStore((s) => Boolean(s.token || s.identity))
+  const { data: groups, isLoading: groupsLoading } = useGroupsQuery({
+    enabled: signedIn,
+  })
+  const { data: contactsData } = useContactsQuery(undefined, {
+    enabled: signedIn,
+  })
+  const { data: booksData } = useBooksQuery({ enabled: signedIn })
   const myIdentity = useAuthStore((s) => s.identity)
   const { data: myInformation } = usePersonInformationQuery(myIdentity)
   const matchRoute = useMatchRoute()
@@ -259,7 +269,7 @@ function PeopleLayoutInner() {
         hideTrigger
         icon={BookUser}
         title={t`Create address book`}
-        entityLabel={t`address book`}
+        submitLabel={t`Create address book`}
         showDescription={false}
         onSubmit={createBook}
         isPending={createBookMutation.isPending}
@@ -377,7 +387,41 @@ function RenameBookDialog({
   )
 }
 
+// The pages a host routed to a person can show: the root, which is that
+// person, and that person's page by its id or fingerprint. Core answers every
+// person action on such a host for the routed person, whatever the path
+// names, so another person's page there would show the routed person under
+// the other's address. Every other page is the signed-in user's own (their
+// profile editor, invitations, books, contacts, groups), built on class
+// actions no such host answers.
+function DomainLayout({
+  entity,
+}: {
+  entity: { id: string; fingerprint: string }
+}) {
+  const shown = useMatches({
+    select: (matches) => {
+      const page = matches[matches.length - 1]
+      if (!page) return false
+      if (page.routeId === '/_authenticated/') return true
+      if (page.routeId !== '/_authenticated/$personId') return false
+      const person = (page.params as { personId?: string }).personId
+      return person === entity.id || person === entity.fingerprint
+    },
+  })
+  if (!shown) return <NotFoundError />
+  return <AuthenticatedLayout />
+}
+
 export function PeopleLayout() {
+  // A host routed to a person serves that person's pages alone. The sidebar's
+  // profile, contacts, books, invitations and groups are the signed-in user's
+  // class actions, which no such host answers, so the page has no sidebar and
+  // asks for none of them. A host routed to the People app answers those
+  // actions as the app's own path does, and has the whole app.
+  const entity = getDomainEntity()
+  if (entity) return <DomainLayout entity={entity} />
+
   return (
     <SidebarProvider>
       <PeopleLayoutInner />

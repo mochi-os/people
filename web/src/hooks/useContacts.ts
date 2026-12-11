@@ -72,13 +72,17 @@ const useContactPhotos = (listed: number) => {
   })
 }
 
-export const useContactsQuery = (book?: string) => {
+export const useContactsQuery = (
+  book?: string,
+  options?: { enabled?: boolean }
+) => {
   const { data, dataUpdatedAt, isLoading, isError, error, refetch } =
     useQueryWithError<GetContactsResponse, Error>({
       // The book is not part of the key: one query serves every book view, so
       // the invitations badge and the book pages share a single request.
       queryKey: contactKeys.all(),
       queryFn: () => contactsApi.list(),
+      enabled: options?.enabled ?? true,
     })
   useContactPhotos(dataUpdatedAt)
 
@@ -121,10 +125,11 @@ export const useMergePreviewMutation = () =>
       contactsApi.get(contact, source),
   })
 
-export const useBooksQuery = () =>
+export const useBooksQuery = (options?: { enabled?: boolean }) =>
   useQuery<GetBooksResponse>({
     queryKey: contactKeys.books(),
     queryFn: () => contactsApi.listBooks(),
+    enabled: options?.enabled ?? true,
   })
 
 export const useSearchDirectoryQuery = (

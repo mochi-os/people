@@ -7,11 +7,11 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PublicProfile, connection } from './public'
+import { connection } from '@/lib/profile'
+import { PublicProfile } from './public'
 
 const calls = vi.hoisted(() => ({
   information: vi.fn(),
-  navigate: vi.fn(),
   invite: vi.fn(),
   accept: vi.fn(),
   // The viewer: '' for an anonymous visitor.
@@ -20,11 +20,15 @@ const calls = vi.hoisted(() => ({
   // The people whose standing the page asked for.
   asked: [] as string[],
   listed: vi.fn(),
+  // Whether the page is on a domain route, and the entity one names.
+  routed: false,
+  entity: null as { id: string; fingerprint: string } | null,
 }))
 
 vi.mock('@mochi/web', async (original) => ({
   ...(await original<typeof import('@mochi/web')>()),
-  shellNavigateExternal: (url: string) => calls.navigate(url),
+  isDomainEntityRouting: () => calls.routed,
+  getDomainEntity: () => calls.entity,
 }))
 
 vi.mock('@/api/person', () => ({
@@ -86,6 +90,8 @@ beforeEach(() => {
   calls.standing = undefined
   calls.asked = []
   calls.listed = vi.fn()
+  calls.routed = false
+  calls.entity = null
 })
 
 describe('PublicProfile', () => {
@@ -165,122 +171,6 @@ describe('PublicProfile', () => {
     ).toHaveAttribute('href', 'xmpp:ada@example.org')
   })
 
-  it("lists the person's newest forum posts and comments, each opening in forums", async () => {
-    calls.information = vi.fn().mockResolvedValue({
-      id: 'p1',
-      fingerprint: 'abcdefghi',
-      name: 'Ada Lovelace',
-      profile: '',
-      style: {},
-      avatar: '',
-      banner: '',
-      favicon: '',
-      history: [
-        {
-          kind: 'comment',
-          id: 'c1',
-          post: 'p9',
-          forum: 'f1',
-          forum_name: 'Engines',
-          fingerprint: 'fffffffff',
-          title: 'On the analytical engine',
-          body: 'It weaves algebraic patterns',
-          created: 1_700_000_100,
-          up: 0,
-          down: 0,
-        },
-        {
-          kind: 'post',
-          id: 'p8',
-          post: 'p8',
-          forum: 'f1',
-          forum_name: 'Engines',
-          fingerprint: 'fffffffff',
-          title: 'Notes on Menabrea',
-          created: 1_700_000_000,
-          up: 2,
-          down: 0,
-          comments: 1,
-        },
-      ],
-    })
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider i18n={i18n}>
-          <PublicProfile fingerprint='abcdefghi' />
-        </I18nProvider>
-      </QueryClientProvider>
-    )
-    expect(await screen.findByText('Notes on Menabrea')).toBeInTheDocument()
-    expect(screen.getByText('It weaves algebraic patterns')).toBeInTheDocument()
-    const comment = screen.getByText('On the analytical engine').closest('a')
-    expect(comment).toHaveAttribute('href', '/forums/fffffffff/p9')
-    fireEvent.click(comment!)
-    expect(calls.navigate).toHaveBeenCalledWith('/forums/fffffffff/p9')
-  })
-
-  it('links no history entry whose parts are not ids', async () => {
-    calls.navigate.mockClear()
-    calls.information = vi.fn().mockResolvedValue({
-      id: 'p1',
-      fingerprint: 'abcdefghi',
-      name: 'Ada Lovelace',
-      profile: '',
-      style: {},
-      avatar: '',
-      banner: '',
-      favicon: '',
-      history: [
-        {
-          kind: 'post',
-          id: 'p8',
-          post: '../../settings/user',
-          forum: 'f1',
-          forum_name: 'Engines',
-          fingerprint: 'fffffffff',
-          title: 'Notes on Menabrea',
-          created: 1_700_000_000,
-          up: 0,
-          down: 0,
-        },
-      ],
-    })
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider i18n={i18n}>
-          <PublicProfile fingerprint='abcdefghi' />
-        </I18nProvider>
-      </QueryClientProvider>
-    )
-    const title = await screen.findByText('Notes on Menabrea')
-    expect(title.closest('a')).toBeNull()
-    fireEvent.click(title)
-    expect(calls.navigate).not.toHaveBeenCalled()
-  })
-
-  it('shows no forums section for a person with no history', async () => {
-    calls.information = vi.fn().mockResolvedValue({
-      id: 'p1',
-      fingerprint: 'abcdefghi',
-      name: 'Ada Lovelace',
-      profile: '',
-      style: {},
-      avatar: '',
-      banner: '',
-      favicon: '',
-      history: [],
-    })
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <I18nProvider i18n={i18n}>
-          <PublicProfile fingerprint='abcdefghi' />
-        </I18nProvider>
-      </QueryClientProvider>
-    )
-    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
-    expect(screen.queryByTestId('profile-history')).toBeNull()
-  })
-
   it('offers a signed-in stranger an invitation, sent in one tap', async () => {
     // THE POINT: Chat sends someone it refused here, and the request is the
     // button beside the name.
@@ -337,6 +227,31 @@ describe('PublicProfile', () => {
     page()
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  // Where the viewer stands is a class action of the viewer's own, which a
+  // host routed to a person does not answer.
+  it('asks nothing of a signed-in visitor on a host routed to a person, and offers nothing', async () => {
+    calls.identity = 'me'
+    calls.standing = nobody
+    calls.routed = true
+    calls.entity = { id: 'p1', fingerprint: 'abcdefghi' }
+    page()
+    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(calls.asked).toEqual([])
+  })
+
+  // A host routed to the People app answers the viewer's class actions.
+  it('offers a signed-in stranger an invitation on a host routed to the People app', async () => {
+    calls.identity = 'me'
+    calls.standing = nobody
+    calls.routed = true
+    page()
+    expect(
+      await screen.findByRole('button', { name: 'Invite' })
+    ).toBeInTheDocument()
+    expect(new Set(calls.asked)).toEqual(new Set(['p1']))
   })
 
   it('offers nothing on the viewer’s own page', async () => {

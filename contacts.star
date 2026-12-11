@@ -31,7 +31,9 @@ _INVITE_PENDING_MAXIMUM = 200
 # published id and as a dev install. mochi.message.send lets any app send as
 # the user it runs for, so without this another installed app could invite,
 # befriend or unfriend in the user's name. The sending server stamps the app;
-# one that lies about it is the sender's own problem.
+# one that lies about it is the sender's own problem. A test on a development
+# server names more as "senders" (development), so its test app can stand in
+# for a hostile server's People.
 _SENDERS = ("1gGcjxdhV2VjuEMLs7UZiQwMaY2jvx1ARbu8g9uqM5QeS2vFJV", "people")
 
 # Bounds on a card made here. A value has no bound of its own beyond the
@@ -101,6 +103,27 @@ def invites_recent(identity):
 def invites_pending(identity):
 	row = mochi.db.row("select count(*) as pending from invites where identity=? and direction='from'", identity)
 	return row["pending"] if row else 0
+
+# How many invitations the accept policy takes by itself per window. Past it
+# an invitation waits as pending under _INVITE_PENDING_MAXIMUM, as one under
+# the notify policy does: every one accepted makes a friend, a contact and a
+# notification, and a stranger can mint a sender per message. A person whose
+# invitations arrive at a human rate never meets it. A test on a development
+# server sets another as "accepts/limit" (mochi.development.value).
+_ACCEPT_LIMIT = 30
+_ACCEPT_WINDOW = 3600
+
+# accepts_allowed(identity) -> bool: whether the accept policy may take one more
+# invitation now, counting it when it may. One count serves invitations on
+# Mochi and on XMPP. Prunes as it counts, as invites_recent does.
+def accepts_allowed(identity):
+	now = mochi.time.now()
+	mochi.db.execute("delete from accepted where created < ?", now - _ACCEPT_WINDOW)
+	row = mochi.db.row("select count(*) as accepted from accepted where identity=?", identity)
+	if row and row["accepted"] >= development("accepts/limit", _ACCEPT_LIMIT):
+		return False
+	mochi.db.execute("insert into accepted ( identity, created ) values ( ?, ? )", identity, now)
+	return True
 
 def invite_set(identity, id, direction, name, account=""):
 	mochi.db.execute("insert into invites ( identity, id, direction, name, updated, account ) values ( ?, ?, ?, ?, ?, ? ) on conflict ( identity, id, direction ) do update set name=excluded.name, updated=excluded.updated, account=excluded.account", identity, id, direction, name, mochi.time.now(), account)
@@ -584,15 +607,61 @@ def photo_path(id, ext):
 def photo_delete(row):
 	if row.get("photo"):
 		mochi.file.delete(photo_path(row["id"], row["photo"].split(":")[0]))
+	photo_directory_delete(row)
+
+# photo_directory_delete(row): remove the directory named for the contact
+# that each fetch made before the source was written beside the thumbnail,
+# left empty once the source was deleted. A directory still holding anything
+# stays, as removal takes only an empty one.
+def photo_directory_delete(row):
+	mochi.file.delete("photos/" + row["id"])
+
+# photo_digest(stamp) -> string: the hash part of a photo stamp.
+def photo_digest(stamp):
+	return stamp.split(":")[-1] if stamp else ""
+
+# card_unphoto(card, stamp) -> (card, bool): the card without each PHOTO whose
+# bytes are the friend's photo the stamp names, and whether one went. That
+# photo is the server's, added to the card it serves (card_photo); a client
+# that sends the whole card back with its next change returns it, and kept as
+# the client's own it would stand in for every later photo of the friend.
+def card_unphoto(card, stamp):
+	digest = photo_digest(stamp)
+	if not digest:
+		return card, False
+	out = []
+	for p in card:
+		if type(p) == "dict" and str(p.get("name", "")).upper() == "PHOTO" and photo_bytes_digest(p.get("value", "")) == digest:
+			continue
+		out.append(p)
+	return out, len(out) != len(card)
+
+# photo_bytes_digest(value) -> string: the stamp's hash of the image a PHOTO
+# value carries, inline base64 (vCard 3.0) or a base64 data URI (4.0); "" for
+# a photo by address or one that does not decode.
+def photo_bytes_digest(value):
+	if type(value) != "string" or not value:
+		return ""
+	if value.startswith("data:"):
+		if ";base64," not in value:
+			return ""
+		value = value.split(";base64,", 1)[1]
+	elif ":" in value:
+		return ""
+	data = mochi.decode.base64("".join(value.split()))
+	if not data:
+		return ""
+	return mochi.crypto.hash.sha256(data)[:16]
 
 # photo_fetch(row) -> (stamp, ext, thumbnail), "" or None: fetch the friend's
 # current avatar and downscale it, answering the new stamp ("<ext>:<hash>")
 # with the thumbnail to store, "" when the friend has no avatar any more, or
 # None when nothing changed or the fetch failed. Nothing is stored here: the
 # fetch can take seconds, so photos_refresh writes against the contact as it
-# is once it returns. The source is written to file storage only long enough
-# to downscale.
+# is once it returns. The source is written to file storage beside the
+# thumbnail only long enough to downscale.
 def photo_fetch(row):
+	photo_directory_delete(row)
 	s = mochi.remote.stream(row["person"], "people", "avatar", {})
 	if not s:
 		return None
@@ -607,7 +676,7 @@ def photo_fetch(row):
 	declared = header.get("size", 0)
 	if type(declared) in ("int", "float") and declared > _AVATAR_MAX:
 		return None
-	source = "photos/" + row["id"] + "/source." + ext
+	source = "photos/" + row["id"] + ".source." + ext
 	read = s.read.file(source, maximum=_AVATAR_MAX)
 	if read <= 0 or read > _AVATAR_MAX:
 		mochi.file.delete(source)
@@ -661,7 +730,12 @@ def photos_refresh(identity, rows):
 		photo_delete(current)
 		if stamp:
 			mochi.file.write(photo_path(current["id"], fetch[1]), fetch[2])
-		etag = contact_etag(card_decode(current["card"]), current["person"], current["friend"], stamp, current["name"], current["directory"])
+		# A copy of the photo now replaced that a client stored in the card
+		# would hide the new one for good: it goes with the photo it copies.
+		card, stripped = card_unphoto(card_decode(current["card"]), current.get("photo", ""))
+		if stripped:
+			mochi.db.execute("update contacts set card=? where id=?", card_encode(card), current["id"])
+		etag = contact_etag(card, current["person"], current["friend"], stamp, current["name"], current["directory"])
 		mochi.db.execute("update contacts set photo=?, etag=?, updated=? where id=?", stamp, etag, now, current["id"])
 		row["photo"] = stamp
 		row["etag"] = etag
@@ -737,8 +811,12 @@ def friend_projection(row):
 	# entity id, name the user's label.
 	return {"identity": row["identity"], "id": row["person"], "name": row["name"], "class": "person", "created": row["created"], "refreshed": row["refreshed"]}
 
-# contact_insert(identity, book, person, friend, name, directory, card, slug="") -> row
+# contact_insert(identity, book, person, friend, name, directory, card, slug="") -> row | None
 # The slug is the name a DAV client chose; a contact made here is named by its id.
+# None when the book already holds a contact at slug, or the identity one for
+# the person: one another request made between the caller's look for it and
+# this insert, which the unique indexes on (book, slug) and (identity, person)
+# keep out rather than failing the request.
 def contact_insert(identity, book, person, friend, name, directory, card, slug=""):
 	id = mochi.uid()
 	now = mochi.time.now()
@@ -747,29 +825,38 @@ def contact_insert(identity, book, person, friend, name, directory, card, slug="
 	# refreshed stays 0: a name that arrived in an invite is the sender's own
 	# claim, so the first listing re-resolves the directory name straight away
 	# rather than trusting the claim for a day.
-	mochi.db.execute("insert into contacts ( id, book, identity, person, friend, name, directory, card, etag, slug, created, updated, refreshed ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0 )",
+	mochi.db.execute("insert or ignore into contacts ( id, book, identity, person, friend, name, directory, card, etag, slug, created, updated, refreshed ) values ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0 )",
 		id, book, identity, person, friend, name, directory, encoded, etag, slug or id, now, now)
+	row = contact_get(identity, id)
+	if not row:
+		return None
 	book_touch(book, id)
-	return contact_get(identity, id)
+	return row
 
 # contact_link(identity, person, name) -> row: the contact for a Mochi person,
 # created in the default book when there is none. The friend flag is untouched;
 # name is the invite's self-asserted name and seeds both the label and the
 # directory column of a new row.
 def contact_link(identity, person, name, book=""):
-	row = contact_by_person(identity, person)
+	row = None if development("fail/contact", False) else contact_by_person(identity, person)
 	if row:
 		return row
 	card = [{"name": "FN", "params": {}, "value": name}] if name else []
-	return contact_insert(identity, book or book_default(identity), person, 0, name, name, card)
+	# A request and an event for the same person at once both find none: the
+	# unique index on (identity, person) keeps the second insert out, and it
+	# takes the first's contact.
+	return contact_insert(identity, book or book_default(identity), person, 0, name, name, card) or contact_by_person(identity, person)
 
 # contact_person_set(row, person, name): link an existing contact to a Mochi
 # person. The user's label stays; the directory column takes the name the
 # directory gave and refreshed resets so the next listing checks it.
 def contact_person_set(row, person, name):
 	etag = contact_etag(card_decode(row["card"]), person, row["friend"], row.get("photo", ""), row["name"], name)
-	mochi.db.execute("update contacts set person=?, directory=?, refreshed=0, etag=?, updated=? where id=?", person, name, etag, mochi.time.now(), row["id"])
-	book_touch(row["book"], row["id"])
+	# Not where another contact took the person since the caller looked: the
+	# unique index on (identity, person) would abort the request, and that
+	# contact is the person's.
+	if mochi.db.execute("update or ignore contacts set person=?, directory=?, refreshed=0, etag=?, updated=? where id=?", person, name, etag, mochi.time.now(), row["id"]):
+		book_touch(row["book"], row["id"])
 
 # contact_friend_set(identity, person, friend, name="", book="") -> row: link the
 # contact and set its friend flag. A name refreshes the directory column, never
@@ -777,11 +864,15 @@ def contact_person_set(row, person, name):
 def contact_friend_set(identity, person, friend, name="", book=""):
 	row = contact_link(identity, person, name, book)
 	card = card_decode(row["card"])
-	# The cached photo is a friend's; it goes when the friendship does, and
-	# photographed resets so a new friendship fetches it straight away.
+	# The cached photo is a friend's; it goes when the friendship does, a copy
+	# of it a client stored in the card with it, and photographed resets so a
+	# new friendship fetches it straight away.
 	photo = row.get("photo", "") if friend else ""
 	if not friend:
 		photo_delete(row)
+		card, stripped = card_unphoto(card, row.get("photo", ""))
+		if stripped:
+			mochi.db.execute("update contacts set card=? where id=?", card_encode(card), row["id"])
 	etag = contact_etag(card, person, friend, photo, row["name"], name or row["directory"])
 	now = mochi.time.now()
 	# A friend's addresses are theirs to give, and go with the friendship.
@@ -795,11 +886,10 @@ def contact_friend_set(identity, person, friend, name="", book=""):
 	book_touch(row["book"], row["id"])
 	return contact_get(identity, row["id"])
 
-# contact_release(identity, row): end what a contact holds with its person
-# before it goes. A friendship is removed and a pending outgoing invite
-# cancelled, on both sides.
-def contact_release(identity, row):
-	xmpp_release(identity, row)
+# friend_release(identity, row): end what a contact holds with its person on
+# Mochi. A friendship is removed and a pending outgoing invite cancelled, on
+# both sides.
+def friend_release(identity, row):
 	person = row["person"]
 	if not person:
 		return
@@ -809,14 +899,26 @@ def contact_release(identity, row):
 		mochi.message.send({"from": identity, "to": person, "service": "friends", "event": "friend/cancel"})
 	invite_remove(identity, person)
 
-# contact_delete(identity, row): remove a contact. A friend contact ends the
-# friendship; a pending outgoing invite is cancelled.
-def contact_delete(identity, row):
-	contact_release(identity, row)
-	photo_delete(row)
-	mochi.db.execute("delete from contacts where id=? and identity=?", row["id"], identity)
+# contact_delete(identity, row, match="") -> bool: remove a contact from the
+# book it was read in. A friend contact ends the friendship; a pending outgoing
+# invite is cancelled. match, the version a caller's precondition named,
+# removes it only while it is still at that version. The contact is deleted
+# before anything of it is released, so one written or moved since keeps it
+# all; what it holds on the user's XMPP roster is read before that, and left
+# as it is where the user has withdrawn the app's leave to the roster
+# (xmpp_held); and its deletion is logged first of what follows, so one a
+# release cut off part way is still told to the clients that sync. Answers
+# whether it was deleted.
+def contact_delete(identity, row, match=""):
+	held = xmpp_held(row)
+	if not mochi.db.execute("delete from contacts where id=? and identity=? and book=? and slug=?" + (" and etag=?" if match else ""), row["id"], identity, row["book"], row["slug"], *([match] if match else [])):
+		return False
 	book_touch(row["book"], row["id"], 1)
 	changes_prune(identity)
+	friend_release(identity, row)
+	photo_delete(row)
+	xmpp_release(identity, row, held)
+	return True
 
 # changes_prune(identity): drop deletions older than the retention, and record
 # the newest pruned row as the identity's floor. A cursor below the floor may
@@ -1068,6 +1170,14 @@ def action_contact_create(a):
 		info = mochi.directory.get(person)
 		directory = info.get("name", "") if info else ""
 	row = contact_insert(identity, book, person, 0, name, directory, card, slug)
+	if not row:
+		# Another create at the same name landed first, a retry racing its
+		# original: answer with the contact it made, as a retry finding it
+		# above is answered.
+		row = contact_by_slug(identity, book, slug)
+		if not row:
+			a.error.label(409, "errors.contact_exists")
+			return
 	return {"data": {"contact": contact_full(row)}}
 
 def action_contact_update(a):
@@ -1137,21 +1247,23 @@ def action_contact_update(a):
 				return
 	etag = contact_etag(card, row["person"], row["friend"], row.get("photo", ""), name, row["directory"])
 	now = mochi.time.now()
-	mochi.db.execute("update contacts set book=?, slug=?, name=?, card=?, etag=?, updated=? where id=? and identity=? and etag=?",
-		book, slug, name, card_encode(card), etag, now, row["id"], identity, row["etag"])
+	# Only while the contact is where and as it was read: the etag does not
+	# name the book, so a move made meanwhile is told by the address alone. The
+	# same edit sent twice at once is done.
+	written = mochi.db.execute("update contacts set book=?, slug=?, name=?, card=?, etag=?, updated=? where id=? and identity=? and etag=? and book=? and slug=?",
+		book, slug, name, card_encode(card), etag, now, row["id"], identity, row["etag"], row["book"], row["slug"])
 	after = contact_get(identity, row["id"])
-	if not after or after["etag"] != etag:
+	if not after or (not written and (after["etag"] != etag or after["book"] != book)):
 		a.error.label(412, "errors.contact_changed")
 		return
 	book_touch(book, row["id"])
 	if book != row["book"]:
 		book_touch(row["book"])
 	# The absorbed contact holds no person, so deleting it ends nothing. It
-	# goes only as it was merged: one changed since is left in place, where the
-	# merge loses nothing.
+	# goes only as it was merged, from where it was read: one changed or moved
+	# to another book since is left in place, where the merge loses nothing.
 	if absorbed:
-		mochi.db.execute("delete from contacts where id=? and identity=? and etag=?", absorbed["id"], identity, absorbed["etag"])
-		if not contact_get(identity, absorbed["id"]):
+		if mochi.db.execute("delete from contacts where id=? and identity=? and etag=? and book=? and slug=?", absorbed["id"], identity, absorbed["etag"], absorbed["book"], absorbed["slug"]):
 			photo_delete(absorbed)
 			book_touch(absorbed["book"], absorbed["id"], 1)
 			changes_prune(identity)
@@ -1163,16 +1275,20 @@ def action_contact_delete(a):
 	if not contact:
 		a.error.label(400, "errors.missing_contact_id")
 		return
-	row = contact_get(identity, contact)
-	if not row:
-		a.error.label(404, "errors.contact_not_found")
-		return
 	expected = a.input("etag", "")
-	if expected and expected != row["etag"]:
-		a.error.label(412, "errors.contact_changed")
-		return
-	contact_delete(identity, row)
-	return {"data": {}}
+	# The contact is named by itself, not by its book: one moved to another
+	# meanwhile is deleted there.
+	for attempt in range(2):
+		row = contact_get(identity, contact)
+		if not row:
+			a.error.label(404, "errors.contact_not_found")
+			return
+		if expected and expected != row["etag"]:
+			a.error.label(412, "errors.contact_changed")
+			return
+		if contact_delete(identity, row, expected):
+			return {"data": {}}
+	a.error.label(412, "errors.contact_changed")
 
 # Search the directory for people to add or invite. Each hit carries the
 # caller's relationship to it and the id of an existing contact, if any.
@@ -1341,12 +1457,16 @@ def action_book_delete(a):
 	return {"data": {}}
 
 # book_delete(identity, row): remove a book and its contacts. A friend contact
-# ends its friendship, a pending invite is cancelled and a photo is removed, as
-# deleting them singly would; the rows and their deletions in the change log
-# go in bulk, with the log pruned once.
+# ends its friendship, a pending invite is cancelled, an XMPP contact's
+# subscriptions and invites end and a photo is removed, as deleting them singly
+# would; the rows and their deletions in the change log go in bulk, with the
+# log pruned once, and the roster is read once for all of them.
 def book_delete(identity, row):
-	for contact in mochi.db.rows("select * from contacts where identity=? and book=? and ( person!='' or photo!='' )", identity, row["id"]):
-		contact_release(identity, contact)
+	contacts = mochi.db.rows("select * from contacts where identity=? and book=? and ( person!='' or photo!='' or card like '%IMPP%' )", identity, row["id"])
+	roster = xmpp_roster() if [contact for contact in contacts if "IMPP" in (contact.get("card") or "")] and xmpp_roster_allowed() else None
+	for contact in contacts:
+		xmpp_release(identity, contact, xmpp_held(contact, roster))
+		friend_release(identity, contact)
 		photo_delete(contact)
 	mochi.db.execute("delete from changes where contact in ( select id from contacts where identity=? and book=? )", identity, row["id"])
 	mochi.db.execute("insert into changes ( identity, book, contact, deleted, created ) select identity, book, id, 1, ? from contacts where identity=? and book=?", mochi.time.now(), identity, row["id"])
@@ -1406,6 +1526,13 @@ def friend_invite(a, person, name, contact="", book=""):
 		if other and other["id"] != row["id"]:
 			a.error.label(409, "errors.person_linked")
 			return
+	# A friend already: there is nothing to ask. Sent, the invitation would
+	# count against the limit and wait as pending, and their acceptance, which
+	# answers a friend's invitation, would announce a friendship that never
+	# changed.
+	friend = contact_by_person(identity, person)
+	if friend and friend["friend"] == 1:
+		return {"data": {}}
 	# One invitation at a time: a second while the first waits would only
 	# announce it again.
 	if invited(identity, person):
@@ -1523,15 +1650,32 @@ def action_friend_standing(a):
 # Whether a handshake event was sent by People, rather than by another app
 # speaking as the sender.
 def genuine(e):
-	return e.header("app") in _SENDERS
+	app = e.header("app")
+	return app in _SENDERS or (app != "" and app in development("senders", "").split())
+
+# Whether a handshake event is addressed to the user's person. Core hands an
+# event to whichever user owns its `to`, a feed or a wiki of theirs included,
+# and a friendship is the person's alone: one sent to another entity of the
+# user's would make an invitation nobody can see, a pending cap counted once
+# per entity, and under the accept policy a friendship in that entity's name.
+def addressed(e):
+	return e.user != None and e.user.identity != None and e.header("to") == e.user.identity.id
 
 def event_accept(e):
-	if not genuine(e):
+	if not genuine(e) or not addressed(e):
 		return
 	identity = e.header("to")
 	sender = e.header("from")
 	i = mochi.db.row("select * from invites where identity=? and id=? and direction='to'", identity, sender)
 	if not i:
+		# An acceptance of no invitation here: one cancelled while the
+		# acceptance was on its way, the accepter's server holding it while
+		# this one was out of reach. The accepter has marked the friendship
+		# already, so they are told it was not made, unless it was: a friend
+		# here, a repeat or a reply to their own invitation, needs no answer.
+		row = contact_by_person(identity, sender)
+		if not row or row["friend"] != 1:
+			mochi.message.send({"from": identity, "to": sender, "service": "friends", "event": "friend/remove"})
 		return
 	# They accepted our invitation: the contact made at invite time becomes a friend.
 	contact_friend_set(identity, sender, 1, i["name"])
@@ -1546,7 +1690,7 @@ def event_invite(e):
 	# decides what happens for unsolicited invites; the default is notify, as
 	# action_preferences_get and the clients present it. Mutual invites always
 	# transition to friends regardless of policy.
-	if not genuine(e):
+	if not genuine(e) or not addressed(e):
 		return
 	# mochi.text.valid raises on a non-string (it answers False only for None), and
 	# a raised error aborts the handler and mails the admin, so a peer sending
@@ -1586,35 +1730,35 @@ def event_invite(e):
 	if policy == "reject":
 		return
 
-	if policy == "accept":
+	if policy == "accept" and accepts_allowed(identity):
 		# Auto-accept: mirror the mutual path without writing to invites.
 		contact_friend_set(identity, sender, 1, name)
 		mochi.message.send({"from": identity, "to": sender, "service": "friends", "event": "friend/accept"}, addresses_own())
 		notify("accept/matched", "", mochi.app.label("notifications.title.new_friend"), mochi.app.label("notifications.body.now_your_friend", name=name), "/people", sender, event=occurrence("accept/matched"))
 		return
 
-	# silent or notify: store the pending invite. A sender already pending only
-	# refreshes its row and is not announced again - the notification roll-up
-	# deduplicates against the last event alone, so a resend after any other
-	# sender's invite would otherwise count and push again. A new sender past
-	# the ceiling is dropped; the mutual and accept branches above are the only
-	# paths past it.
+	# silent or notify, or accept past its rate: store the pending invite. A
+	# sender already pending only refreshes its row and is not announced again
+	# - the notification roll-up deduplicates against the last event alone, so
+	# a resend after any other sender's invite would otherwise count and push
+	# again. A new sender past the ceiling is dropped; the mutual and accept
+	# branches above are the only paths past it.
 	pending = mochi.db.exists("select id from invites where identity=? and id=? and direction='from'", identity, sender)
 	if not pending and invites_pending(identity) >= _INVITE_PENDING_MAXIMUM:
 		return
 	invite_set(identity, sender, "from", name)
 
-	if policy == "notify" and not pending:
+	if policy != "silent" and not pending:
 		notify("invite/received", "", mochi.app.label("notifications.title.friend_invitation"), mochi.app.label("notifications.body.invited_you", name=name), "/people/invitations", sender, event=occurrence("invite/received"))
 
 def event_cancel(e):
-	if not genuine(e):
+	if not genuine(e) or not addressed(e):
 		return
 	# Remove the invitation from the recipient's side
 	invite_remove(e.header("to"), e.header("from"), "from")
 
 def event_remove(e):
-	if not genuine(e):
+	if not genuine(e) or not addressed(e):
 		return
 	# The remote friend removed us: the contact stays, the friendship ends.
 	identity = e.header("to")
@@ -1625,7 +1769,7 @@ def event_remove(e):
 	invite_remove(identity, sender)
 
 def event_accounts(e):
-	if not genuine(e):
+	if not genuine(e) or not addressed(e):
 		return
 	# A friend's addresses as their profile now shows them.
 	addresses_store(e.header("to"), e.header("from"), e.content("addresses"), e.content("version"))
@@ -1911,9 +2055,11 @@ def function_dav_put(context, identity, collection, name, card, match="", absent
 	clean = dav_card_clean(card)
 	if clean == None:
 		return {"error": "invalid"}
-	if len(card_encode(clean)) > _DAV_CARD_MAXIMUM:
-		return {"error": "too_large"}
 	row = contact_by_slug(identity, book["id"], name)
+	# Measured as it is stored: the friend's photo the card was served with is
+	# dropped (below), and need not fit beside the client's own properties.
+	if len(card_encode(card_unphoto(clean, row.get("photo", "") if row else "")[0])) > _DAV_CARD_MAXIMUM:
+		return {"error": "too_large"}
 	if absent and row:
 		return {"error": "conflict"}
 	if match == "*" and not row:
@@ -1921,22 +2067,56 @@ def function_dav_put(context, identity, collection, name, card, match="", absent
 	if match and match != "*" and (not row or row["etag"] != match):
 		return {"error": "conflict"}
 	label = card_name(clean)
-	if not label:
+	if not label and not row:
+		return {"error": "invalid"}
+	# A write that named a version goes only over that version, and one that
+	# named none, or only that there is one, over whatever card is there, the
+	# last writer winning, while the columns its etag is read from stand as
+	# read. Another write at the same name landing between the look above and
+	# this one, a create, a delete, or a change to those columns, fails the
+	# precondition a write named, a version or that there is none, which is
+	# refused as one meeting it there; a write that named none goes over what
+	# the other left, once, as it would have had it come second.
+	for attempt in range(2):
+		if attempt > 0:
+			if absent or (match and match != "*"):
+				return {"error": "conflict"}
+			row = contact_by_slug(identity, book["id"], name)
+			if not row and match == "*":
+				return {"error": "conflict"}
 		if not row:
-			return {"error": "invalid"}
-		label = row["name"]
-	if not row:
-		inserted = contact_insert(identity, book["id"], "", 0, label, "", clean, name)
-		return {"name": name, "etag": inserted["etag"], "updated": inserted["updated"]}
-	etag = contact_etag(clean, row["person"], row["friend"], row.get("photo", ""), label, row["directory"])
-	now = mochi.time.now()
-	mochi.db.execute("update contacts set name=?, card=?, etag=?, updated=? where id=? and identity=? and etag=?",
-		label, card_encode(clean), etag, now, row["id"], identity, row["etag"])
-	after = contact_get(identity, row["id"])
-	if not after or after["etag"] != etag:
-		return {"error": "conflict"}
-	book_touch(book["id"], row["id"])
-	return {"name": name, "etag": etag, "updated": now}
+			if not label:
+				return {"error": "invalid"}
+			inserted = contact_insert(identity, book["id"], "", 0, label, "", clean, name)
+			if inserted:
+				return {"name": name, "etag": inserted["etag"], "updated": inserted["updated"]}
+			continue
+		named = label or row["name"]
+		# The friend's photo this server added to the card it served comes back
+		# with the client's next change, and is not the client's to keep.
+		written = card_unphoto(clean, row.get("photo", ""))[0]
+		etag = contact_etag(written, row["person"], row["friend"], row.get("photo", ""), named, row["directory"])
+		now = mochi.time.now()
+		if match and match != "*":
+			guard = " and etag=?"
+			values = [row["etag"]]
+		else:
+			guard = " and person=? and friend=? and photo=? and directory=?"
+			values = [row["person"], row["friend"], row.get("photo", ""), row["directory"]]
+			# A card naming no label keeps the one read: a rename since is
+			# not written back over.
+			if not label:
+				guard += " and name=?"
+				values.append(row["name"])
+		# Still at this address: a contact moved to another book since is
+		# that book's, and the write goes to what is here now.
+		guard += " and book=? and slug=?"
+		values += [row["book"], row["slug"]]
+		if mochi.db.execute("update contacts set name=?, card=?, etag=?, updated=? where id=? and identity=?" + guard,
+			named, card_encode(written), etag, now, row["id"], identity, *values):
+			book_touch(book["id"], row["id"])
+			return {"name": name, "etag": etag, "updated": now}
+	return {"error": "conflict"}
 
 # function_dav_delete: remove the object at name. match and absent are the
 # request's If-Match and If-None-Match, as for dav/put: a device holding a
@@ -1953,7 +2133,10 @@ def function_dav_delete(context, identity, collection, name, match="", absent=Fa
 		return {"error": "not_found"}
 	if absent or (match and match != "*" and match != row["etag"]):
 		return {"error": "conflict"}
-	contact_delete(identity, row)
+	# Deleted only while still at the version the client's If-Match named;
+	# one gone meanwhile fails If-Match: * too.
+	if not contact_delete(identity, row, match if match != "*" else ""):
+		return {"error": "conflict" if match else "not_found"}
 	return {}
 
 # === Sync ===
@@ -1969,12 +2152,19 @@ def action_contacts_changes(a):
 	since = int(since)
 	latest = mochi.db.row("select max(id) as id from changes")
 	version = latest["id"] if latest and latest["id"] else 0
+	# The newest change the log has ever counted: a pruning removes rows, and
+	# records how far (pruned), but never lowers this.
+	pruned = mochi.db.row("select max(change) as change from pruned")
+	highest = max(version, pruned["change"] if pruned and pruned["change"] else 0)
 	# reset: changed lists every contact there is, and anything the client
 	# holds that is not in it is gone. Always so for a first sync; also when
-	# the cursor predates deletions the log has since forgotten.
+	# the cursor predates deletions the log has since forgotten, and when it is
+	# past any change the log has counted: the database was restored from a
+	# copy older than the client's last sync, and the changes made since count
+	# up again from below the cursor, where the client would never see them.
 	floor = mochi.db.row("select change from pruned where identity=?", identity)
-	if since == 0 or (floor and since < floor["change"]):
-		return {"data": {"version": version, "reset": True, "changed": [row["id"] for row in contacts_rows(identity)], "deleted": []}}
+	if since == 0 or (floor and since < floor["change"]) or since > highest:
+		return {"data": {"version": highest, "reset": True, "changed": [row["id"] for row in contacts_rows(identity)], "deleted": []}}
 	changed = []
 	deleted = []
 	for row in mochi.db.rows("select contact, deleted from changes where identity=? and id>? order by id", identity, since):
@@ -1984,6 +2174,17 @@ def action_contacts_changes(a):
 			changed.append(row["contact"])
 	return {"data": {"version": max(version, since), "reset": False, "changed": changed, "deleted": deleted}}
 
+# The most one batch answers, in bytes of its contacts as JSON: what the DAV
+# engine holds one answer to (dav_retained_maximum). A card stored over
+# CardDAV may be 512 KB and a friend's photo adds its base64, so 500 of them
+# built hundreds of megabytes in the handler. A test on a development server
+# sets another as "contacts/batch" (mochi.development.value).
+_BATCH_MAXIMUM = 67108864
+
+# action_contacts_batch: the contacts named, in full, until they fill
+# _BATCH_MAXIMUM; the ids from there on are answered as remaining, for the
+# client to ask again. The first is always answered, so every contact can be
+# fetched. An id this server does not hold before the cut is left out.
 def action_contacts_batch(a):
 	identity = a.user.identity.id
 	body = body_json(a)
@@ -1992,11 +2193,25 @@ def action_contacts_batch(a):
 		a.error.label(400, "errors.invalid_request")
 		return
 	out = []
+	remaining = []
+	size = 0
+	maximum = development("contacts/batch", _BATCH_MAXIMUM)
 	for id in ids:
+		if remaining:
+			if type(id) == "string":
+				remaining.append(id)
+			continue
 		row = contact_get(identity, id) if type(id) == "string" else None
-		if row:
-			out.append(contact_full(row))
-	return {"data": {"contacts": out}}
+		if not row:
+			continue
+		contact = contact_full(row)
+		length = len(json.encode(contact))
+		if out and size + length > maximum:
+			remaining.append(id)
+			continue
+		size += length
+		out.append(contact)
+	return {"data": {"contacts": out, "remaining": remaining}}
 
 # === Actions: device tokens ===
 # The credential a CardDAV client holds: a token with the dav scope, bound to
@@ -2053,15 +2268,25 @@ def function_contacts_get(context, identity, contact):
 	row = contact_get(identity, contact) if identity else None
 	return contact_full(row) if row else None
 
-# function_contacts_birthdays(context, identity) -> list: every contact with a
-# BDAY, as {id, name, month, day, year} with year 0 when the card gives none.
-# The forms vCard allows: 19850412, 1985-04-12, --0412, --04-12, each with an
-# optional time after T.
-def function_contacts_birthdays(context, identity):
+# function_contacts_birthdays(context, identity, contacts=None) -> list: every
+# contact with a BDAY, as {id, name, month, day, year} with year 0 when the
+# card gives none. The forms vCard allows: 19850412, 1985-04-12, --0412,
+# --04-12, each with an optional time after T. contacts, a list of contact
+# ids, reads those alone, as the calendars app asks for a page of its
+# birthdays calendar at a time; a caller that predates it names none.
+def function_contacts_birthdays(context, identity, contacts=None):
 	if not identity:
 		return []
+	if contacts == None:
+		rows = contacts_rows(identity)
+	else:
+		wanted = [c for c in contacts if type(c) == "string" and c] if type(contacts) in ("list", "tuple") else []
+		rows = []
+		for i in range(0, len(wanted), 200):
+			chunk = wanted[i:i + 200]
+			rows.extend(mochi.db.rows("select * from contacts where identity=? and id in (" + ", ".join(["?"] * len(chunk)) + ")", identity, *chunk))
 	out = []
-	for row in contacts_rows(identity):
+	for row in rows:
 		for p in card_decode(row["card"]):
 			if type(p) != "dict" or p.get("name") != "BDAY":
 				continue
@@ -2088,13 +2313,23 @@ def function_books_versions(context, identity):
 # Mochi's lookup knows each as. Earlier versions wrote Fediverse.
 HANDLE_NETWORKS = {"activitypub": "fediverse", "fediverse": "fediverse", "mastodon": "fediverse", "bluesky": "bluesky"}
 
+# How many handles one call to the handles service looks up on the networks
+# on a core without mochi.account.known: each lookup waits on the handle's
+# host, so a book synced from a phone, some of its hosts slow or gone, held
+# the caller past its time limit.
+_HANDLE_LOOKUPS = 20
+
 def function_handles(context, identity):
 	"""The contacts with a handle on another network: each contact's id and
 	name, the handle, its network, and the person as the network shows them
 	where the lookup answers (id, avatar, page), for feeds to offer as people
-	to follow."""
+	to follow. The person comes from what the lookup cache holds, never
+	waiting on a network: a handle it does not hold yet is looked up in the
+	background, and the next call shows them."""
 	if not identity:
 		return []
+	known = hasattr(mochi.account, "known")
+	lookups = 0
 	out = []
 	for row in contacts_rows(identity):
 		for p in card_decode(row["card"]):
@@ -2105,7 +2340,12 @@ def function_handles(context, identity):
 			if not handle or not network:
 				continue
 			entry = {"contact": row["id"], "name": row["name"] or row["directory"], "handle": handle, "network": network}
-			found = mochi.account.resolve(handle)
+			found = None
+			if known:
+				found = mochi.account.known(handle)
+			elif lookups < _HANDLE_LOOKUPS:
+				lookups += 1
+				found = mochi.account.resolve(handle)
 			if found:
 				entry["id"] = found.get("id", "")
 				entry["avatar"] = found.get("avatar", "")
@@ -2245,17 +2485,33 @@ def xmpp_end(a, identity, person, direction):
 	invite_remove(identity, "xmpp:" + address, direction)
 	return {"data": {}}
 
-def xmpp_release(identity, row):
-	"""End the XMPP subscriptions of a contact that is going."""
+def xmpp_held(row, roster=None):
+	"""What the user's hosted XMPP accounts hold of a contact: the contact's
+	XMPP addresses, and the accounts' entries for them, from roster where the
+	caller has read it. Without the user's leave to read and change the
+	roster, the app holds none of its entries: a contact going then leaves
+	the roster as it is, rather than being refused a delete the user cannot
+	grant from a contacts client."""
 	if "IMPP" not in (row.get("card") or ""):
-		return
+		return ([], [])
 	addresses = [xmpp_address(p.get("value")) for p in card_decode(row["card"]) if type(p) == "dict" and str(p.get("name", "")).upper() == "IMPP" and str(p.get("value", "")).lower().startswith("xmpp:")]
 	addresses = [address for address in addresses if address]
 	if not addresses:
-		return
-	for item in xmpp_roster().get("items", []):
-		if item.get("address") in addresses:
-			mochi.account.roster.remove(str(item["account"]), item["address"])
+		return ([], [])
+	if not xmpp_roster_allowed():
+		return (addresses, [])
+	return (addresses, [item for item in (roster or xmpp_roster()).get("items", []) if item.get("address") in addresses])
+
+def xmpp_roster_allowed():
+	"""Whether the user lets the app read and change their XMPP roster."""
+	return mochi.permission.check("roster/read") and mochi.permission.check("roster/write")
+
+def xmpp_release(identity, row, held=None):
+	"""End the XMPP subscriptions of a contact that is going, held when the
+	caller has read it (xmpp_held)."""
+	addresses, items = held or xmpp_held(row)
+	for item in items:
+		mochi.account.roster.remove(str(item["account"]), item["address"])
 	for address in addresses:
 		invite_remove(identity, "xmpp:" + address)
 
@@ -2320,7 +2576,7 @@ def function_xmpp_roster(context, identity, account, address, name="", subscript
 			mochi.account.roster.remove(account, address)
 			invite_remove(identity, id)
 			return None
-	if pending and event == "invite" and policy == "accept":
+	if pending and event == "invite" and policy == "accept" and accepts_allowed(identity):
 		mochi.account.roster.add(account, address, name=label)
 		contact_xmpp_link(identity, address, label)
 		notify("accept/matched", "", mochi.app.label("notifications.title.xmpp_contact"), mochi.app.label("notifications.body.xmpp_contact", name=label), "/people", id, event=occurrence("accept/matched"))
@@ -2330,7 +2586,8 @@ def function_xmpp_roster(context, identity, account, address, name="", subscript
 		if fresh and invites_pending(identity) >= _INVITE_PENDING_MAXIMUM:
 			return None
 		invite_set(identity, id, "from", label, account)
-		if fresh and event == "invite" and policy == "notify":
+		# The accept policy past its rate waits as notify does.
+		if fresh and event == "invite" and policy in ("notify", "accept"):
 			notify("invite/received", "", mochi.app.label("notifications.title.xmpp_invitation"), mochi.app.label("notifications.body.xmpp_invited", name=label), "/people/invitations", id, event=occurrence("invite/received"))
 	else:
 		invite_remove(identity, id, "from")

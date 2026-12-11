@@ -43,6 +43,7 @@ msgstr "(сіз)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[орнатылмаған]"
@@ -62,7 +63,7 @@ msgstr "{0, plural, one {# файл өзгертілді} other {# файл өз
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# нәтиже} other {# нәтиже}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -96,10 +97,6 @@ msgstr "{count, plural, one {#апта} other {#апта}}"
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} – {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} атауы"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -336,10 +333,6 @@ msgctxt "postal"
 msgid "Address"
 msgstr "Мекенжай"
 
-#: src/components/layout/people-layout.tsx
-msgid "address book"
-msgstr "мекенжай кітабы"
-
 #: src/features/contacts/panel.tsx
 msgid "Address book"
 msgstr "Мекенжай кітабы"
@@ -394,13 +387,14 @@ msgstr "Барлық шақырулар бас тартылды"
 msgid "All invitations declined"
 msgstr "Барлық шақырулардан бас тартылды"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Кез келген адам {entityLabel} іздей алсын"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Сұрыптауға рұқсат ету"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Янтарь"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -540,10 +534,18 @@ msgstr "Екілік файл көрсетілмейді"
 msgid "Birthday"
 msgstr "Туған күні"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Қара"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "{name} бұғаттау"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Мүшені бұғаттау"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -560,6 +562,11 @@ msgstr "Сенімсіз сілтемеге өту бөгелді"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Бөгейді"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Көк"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -714,9 +721,15 @@ msgstr "Тілді таңдау"
 msgid "City"
 msgstr "Қала"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Сынып"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -724,10 +737,6 @@ msgstr "Қала"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Тазалау"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Барлығын тазалау"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/contacts/add-dialog.tsx
@@ -747,13 +756,9 @@ msgstr "Жабу"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Шарлауды жабу"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Тақтаны жабу"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -877,10 +882,6 @@ msgstr "Мазмұн табылмады."
 msgid "Content not modified"
 msgstr "Мазмұн өзгертілмеген"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Мәтінмәндік ақпарат пен мәліметтер."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Жалғастыру"
@@ -902,6 +903,7 @@ msgid "Copied"
 msgstr "Көшірілді"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Алмасу буферіне көшірілді"
@@ -956,14 +958,11 @@ msgstr "Ел"
 msgid "Create"
 msgstr "Құру"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "{entityLabel} жасау"
-
 #: src/features/contacts/add-dialog.tsx
 msgid "Create a contact, or find someone on Mochi."
 msgstr "Контакт жасаңыз немесе Mochi-де біреуді табыңыз."
 
+#: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 msgid "Create address book"
@@ -1007,14 +1006,15 @@ msgstr "Контакт жасалуда..."
 msgid "Creating group..."
 msgstr "Топ жасалуда..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Ағымдағы орын"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Реттелетін"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Көгілдір"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1210,10 +1210,6 @@ msgstr "Сипаттама"
 msgid "Details"
 msgstr "Мәліметтер"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Мәліметтер тақтасы"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1283,6 +1279,10 @@ msgstr "Жүктеп алу"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "Жүктеп алу сәтсіз аяқталды"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Қайталанды"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1436,6 +1436,7 @@ msgid "Failed to connect device"
 msgstr "Құрылғыны қосу сәтсіз аяқталды"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/profile/index.tsx
@@ -1454,8 +1455,13 @@ msgstr "Контакт жасау сәтсіз аяқталды"
 msgid "Failed to create group"
 msgstr "Топ жасау сәтсіз аяқталды"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Элемент жасау сәтсіз аяқталды"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Сілтеме жасау сәтсіз аяқталды"
 
@@ -1675,10 +1681,6 @@ msgstr "Жалпақ"
 msgid "Forename"
 msgstr "Аты"
 
-#: src/features/profile/profile-view.tsx
-msgid "Forums"
-msgstr "Форумдар"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Friday"
 msgstr "Жұма"
@@ -1709,6 +1711,11 @@ msgstr "Тақырыптан"
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Go back"
 msgstr "Артқа"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Жасыл"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 #: src/features/groups/group-detail.tsx
@@ -1757,6 +1764,10 @@ msgstr "Топтар"
 msgid "Handle"
 msgstr "Пайдаланушы аты"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Он алтылық код"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "Тарих"
@@ -1778,6 +1789,8 @@ msgid "Hot"
 msgstr "Танымал"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "Идентификатор"
 
@@ -1912,6 +1925,10 @@ msgstr "Соңғы пайдаланылды {0}"
 msgid "Layout"
 msgstr "Орналасу"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Тек әріптер, сандар, дефистер және астын сызу белгілері"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Тек әріптер, сандар, бос орындар, дефистер және қиғаш сызықтар"
@@ -1920,11 +1937,9 @@ msgstr "Тек әріптер, сандар, бос орындар, дефист
 msgid "Light"
 msgstr "Ашық"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "Сілтеме"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Сілтемелер"
@@ -2026,6 +2041,7 @@ msgid "Members count"
 msgstr "Мүшелер саны"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Мәзір"
 
@@ -2096,9 +2112,19 @@ msgstr "Дүйсенбі"
 msgid "Month"
 msgstr "Ай"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Көбірек әрекеттер"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Қосымша опциялар"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Жылжыту"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2116,6 +2142,7 @@ msgstr "{0} күніне жылжытылуда"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/components/layout/people-layout.tsx
 #: src/features/groups/group-dialog.tsx
 msgid "Name"
@@ -2132,10 +2159,14 @@ msgid "Name cannot contain < or > characters"
 msgstr "Атта < немесе > таңбалары болмауы керек"
 
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-#: src/features/contacts/panel.tsx
 #: src/features/groups/group-dialog.tsx
 msgid "Name is required"
 msgstr "Атау міндетті"
+
+#: src/features/contacts/panel.tsx
+msgctxt "person"
+msgid "Name is required"
+msgstr "Аты міндетті"
 
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Name must be 1000 characters or less"
@@ -2291,10 +2322,6 @@ msgstr "\"{search}\" бойынша нәтиже жоқ"
 msgid "No results found"
 msgstr "Нәтиже табылмады"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Нәтижелер табылмады."
-
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
 msgstr "Уақыт белдеуі табылмады."
@@ -2319,6 +2346,7 @@ msgstr "Көріністер жоқ"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2388,10 +2416,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Нөмір"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Қосулы"
-
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "Ой! Бет табылмады!"
@@ -2404,7 +2428,6 @@ msgstr "Әрекеттерді ашу"
 msgid "Open menu"
 msgstr "Мәзірді ашу"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Навигацияны ашу"
@@ -2435,6 +2458,11 @@ msgstr "Опция аты"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "Опциялар"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Қызғылт сары"
 
 #: src/features/contacts/panel.tsx
 msgid "Organisation"
@@ -2498,6 +2526,11 @@ msgstr "Күтуде"
 #: src/components/layout/people-layout.tsx
 msgid "People"
 msgstr "Адамдар"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Қызғылт"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2583,6 +2616,10 @@ msgid "Profile saved"
 msgstr "Профиль сақталды"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Сұрау әдепкіге қайтарылды"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Сұрау сақталды"
 
@@ -2631,6 +2668,11 @@ msgstr "Жазу сәтсіз аяқталды. Қайталап көріңіз.
 msgid "Recording produced no audio"
 msgstr "Жазбада дыбыс жоқ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Қызыл"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "Кіруге қайта бағыттау."
@@ -2676,6 +2718,7 @@ msgstr "Еске салғыш"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/contacts/panel.tsx
@@ -2688,14 +2731,7 @@ msgstr "Жою"
 msgid "Remove {0}"
 msgstr "{0} жою"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "{0} сүзгісін жою"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2750,6 +2786,7 @@ msgstr "Лауазымды жою"
 msgid "Remove link"
 msgstr "Сілтемені жою"
 
+#: ../../../lib/web/src/components/member-list.tsx
 #: src/features/groups/group-detail.tsx
 #: src/features/groups/group-detail.tsx
 msgid "Remove member"
@@ -2821,10 +2858,11 @@ msgstr "Қайталанады"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "Жауап беру"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "{0} жауап беру"
@@ -2879,12 +2917,9 @@ msgid "RSS access revoked"
 msgstr "RSS кіру құқығы қайтарылды"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "RSS арнасы"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "RSS URL алмасу буферіне көшірілді"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2935,12 +2970,10 @@ msgstr "Сақталуда..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/contacts/index.tsx
 #: src/features/contacts/merge-dialog.tsx
 #: src/features/invitations/index.tsx
@@ -3092,6 +3125,7 @@ msgstr "Параметрлер"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Бөлісу"
 
@@ -3132,6 +3166,11 @@ msgstr "Шығу..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "Тек бір жолдық мәтін"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Тақтатас сұр"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3240,6 +3279,11 @@ msgstr "Тег ең көбі 50 таңба болуы керек"
 msgid "Tags"
 msgstr "Тегтер"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Көкшіл жасыл"
+
 #: src/features/contacts/panel.tsx
 msgid "Telephone"
 msgstr "Телефон"
@@ -3339,13 +3383,6 @@ msgstr "Қайда"
 msgid "Toggle section"
 msgstr "Бөлімді ауыстыру"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Бүйірлік панельді ауыстыру"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "Көру опцияларын ауыстыру"
@@ -3403,10 +3440,6 @@ msgctxt "kind"
 msgid "Type"
 msgstr "Түрі"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Команданы теріңіз немесе іздеңіз"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Хабар теріңіз"
@@ -3454,9 +3487,10 @@ msgstr "Америка Құрама Штаттары"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3573,6 +3607,11 @@ msgstr "Элемент мәліметтерін көру және өңдеу"
 msgid "View controls"
 msgstr "Көру басқару элементтері"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Күлгін"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Дауыс жазу бұл браузерде қолдау таппайды"
@@ -3583,7 +3622,6 @@ msgid "Watch"
 msgstr "Бақылау"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Бақыланды"
 
@@ -3599,6 +3637,11 @@ msgstr "Біз <0>{0}</0> мекенжайына растау кодын жіб�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "Сәрсенбі"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Ақ"
 
 #: src/features/contacts/fields.tsx
 msgctxt "contact type"

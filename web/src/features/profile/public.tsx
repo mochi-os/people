@@ -8,13 +8,13 @@ import {
   Button,
   GeneralError,
   Skeleton,
+  getDomainEntity,
   getErrorMessage,
   toastAction,
   usePageTitle,
 } from '@mochi/web'
 import { Check, Send } from 'lucide-react'
 import { personAsset } from '@/api/endpoints'
-import type { Standing } from '@/api/types/contacts'
 import type { PersonInformation } from '@/api/types/person'
 import {
   useAcceptFriendMutation,
@@ -22,6 +22,7 @@ import {
   useStandingQuery,
 } from '@/hooks/useContacts'
 import { useMyIdentity, usePersonInformationQuery } from '@/hooks/usePerson'
+import { connection } from '@/lib/profile'
 import { ProfileView } from './profile-view'
 
 function PublicProfileSkeleton() {
@@ -39,20 +40,6 @@ function PublicProfileSkeleton() {
       </div>
     </div>
   )
-}
-
-// Where the viewer stands with a person, as their own server answers for that
-// one person: a friend, an invitation either way, or neither. Their invitation
-// comes first, since accepting it is all there is to do. Null until it loads.
-// eslint-disable-next-line react-refresh/only-export-components
-export function connection(
-  standing: Standing | undefined
-): 'friend' | 'pending' | 'invited' | 'none' | null {
-  if (!standing) return null
-  if (standing.friend) return 'friend'
-  if (standing.received) return 'pending'
-  if (standing.sent) return 'invited'
-  return 'none'
 }
 
 // The friend invitation the person's page offers a signed-in visitor, as the
@@ -184,9 +171,12 @@ export function PublicProfile({ fingerprint }: { fingerprint: string }) {
       avatarUrl={avatarUrl}
       bannerUrl={bannerUrl}
       accounts={data.accounts}
-      history={data.history}
+      // Where the viewer stands, and the invitation, are the viewer's own
+      // class actions, which a host routed to a person does not answer.
       action={
-        identity && identity !== data.id ? <Connect person={data} /> : null
+        identity && identity !== data.id && !getDomainEntity() ? (
+          <Connect person={data} />
+        ) : null
       }
     />
   )

@@ -43,6 +43,7 @@ msgstr "(អ្នក)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[មិនបានកំណត់]"
@@ -62,7 +63,7 @@ msgstr "{0, plural, one {បានផ្លាស់ប្ដូរឯកសា�
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, other {# លទ្ធផល}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -96,10 +97,6 @@ msgstr "{count, plural, one {#សប្ដាហ៍} other {#សប្ដាហ�
 #: ../../../lib/web/src/components/calendar/tooltip.ts
 msgid "{day}, {from} to {to}"
 msgstr "{day}, {from} ដល់ {to}"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "ឈ្មោះ {entityLabel}"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -336,10 +333,6 @@ msgctxt "postal"
 msgid "Address"
 msgstr "អាសយដ្ឋាន"
 
-#: src/components/layout/people-layout.tsx
-msgid "address book"
-msgstr "សៀវភៅអាសយដ្ឋាន"
-
 #: src/features/contacts/panel.tsx
 msgid "Address book"
 msgstr "សៀវភៅអាសយដ្ឋាន"
@@ -394,13 +387,14 @@ msgstr "ការអញ្ជើញទាំងអស់ត្រូវបាន
 msgid "All invitations declined"
 msgstr "ការអញ្ជើញទាំងអស់ត្រូវបានបដិសេធ"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "អនុញ្ញាតឱ្យអ្នកណាក៏ដោយស្វែងរក {entityLabel}"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "អនុញ្ញាតការតម្រៀបតាម"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "អាំប៊ែរ"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -540,10 +534,18 @@ msgstr "ឯកសារ​គោលពីរ​មិន​ត្រូវ​ប
 msgid "Birthday"
 msgstr "ថ្ងៃកំណើត"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "ខ្មៅ"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "រារាំង {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "រារាំងសមាជិក"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -560,6 +562,11 @@ msgstr "បានរារាំងការរុករកទៅតំណមិ
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "ប្លុក"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "ខៀវ"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
@@ -714,9 +721,15 @@ msgstr "ជ្រើសរើសភាសា"
 msgid "City"
 msgstr "ទីក្រុង"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "ថ្នាក់"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -724,10 +737,6 @@ msgstr "ទីក្រុង"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "សម្អាត"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "សម្អាតទាំងអស់"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/contacts/add-dialog.tsx
@@ -747,13 +756,9 @@ msgstr "បិទ"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "បិទការនាំផ្លូវ"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "បិទផ្ទាំង"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -877,10 +882,6 @@ msgstr "រកមិនឃើញមាតិកា។"
 msgid "Content not modified"
 msgstr "មាតិកាមិនបានកែប្រែ"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "ព័ត៌មាន និងព័ត៌មានលម្អិតតាមបរិបទ។"
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "បន្ត"
@@ -902,6 +903,7 @@ msgid "Copied"
 msgstr "បានចម្លង"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "បានចម្លងទៅក្ដារតម្បៀតខ្ទាស់"
@@ -956,14 +958,11 @@ msgstr "ប្រទេស"
 msgid "Create"
 msgstr "បង្កើត"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "បង្កើត {entityLabel}"
-
 #: src/features/contacts/add-dialog.tsx
 msgid "Create a contact, or find someone on Mochi."
 msgstr "បង្កើតទំនាក់ទំនង ឬស្វែងរកនរណាម្នាក់នៅលើ Mochi។"
 
+#: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 #: src/components/layout/people-layout.tsx
 msgid "Create address book"
@@ -1007,14 +1006,15 @@ msgstr "កំពុងបង្កើតទំនាក់ទំនង..."
 msgid "Creating group..."
 msgstr "កំពុងបង្កើតក្រុម..."
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "ទីតាំងបច្ចុប្បន្ន"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "ផ្ទាល់ខ្លួន"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "ស៊ីយ៉ាន"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1210,10 +1210,6 @@ msgstr "ការពិពណ៌នា"
 msgid "Details"
 msgstr "ព័ត៌មានលម្អិត"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "ផ្ទាំងព័ត៌មានលម្អិត"
-
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1283,6 +1279,10 @@ msgstr "ទាញយក"
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 msgid "Download failed"
 msgstr "ការទាញយកបានបរាជ័យ"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "ត្រូវបានស្ទួនដោយ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1436,6 +1436,7 @@ msgid "Failed to connect device"
 msgstr "បរាជ័យក្នុងការភ្ជាប់ឧបករណ៍"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/profile/index.tsx
@@ -1454,8 +1455,13 @@ msgstr "បរាជ័យក្នុងការបង្កើតទំនា
 msgid "Failed to create group"
 msgstr "បរាជ័យក្នុងការបង្កើតក្រុម"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "បរាជ័យក្នុងការបង្កើតធាតុ"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "បរាជ័យក្នុងការបង្កើតតំណ"
 
@@ -1675,10 +1681,6 @@ msgstr "រាបស្មើ"
 msgid "Forename"
 msgstr "នាមខ្លួន"
 
-#: src/features/profile/profile-view.tsx
-msgid "Forums"
-msgstr "វេទិកា"
-
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Friday"
 msgstr "ថ្ងៃសុក្រ"
@@ -1709,6 +1711,11 @@ msgstr "ពីរូបរាង"
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Go back"
 msgstr "ត្រឡប់ក្រោយ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "បៃតង"
 
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 #: src/features/groups/group-detail.tsx
@@ -1757,6 +1764,10 @@ msgstr "ក្រុម"
 msgid "Handle"
 msgstr "ឈ្មោះអ្នកប្រើ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "កូដគោលដប់ប្រាំមួយ"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 msgid "History"
 msgstr "ប្រវត្តិ"
@@ -1778,6 +1789,8 @@ msgid "Hot"
 msgstr "ក្ដៅ"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "លេខសម្គាល់"
 
@@ -1912,6 +1925,10 @@ msgstr "បានប្រើចុងក្រោយ {0}"
 msgid "Layout"
 msgstr "ប្លង់"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "តែអក្សរ លេខ សហសញ្ញា និងសញ្ញាគូសបន្ទាត់ក្រោម"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "តែអក្សរ លេខ ចន្លោះ សញ្ញាដក និងសញ្ញាទ្រេតប៉ុណ្ណោះ"
@@ -1920,11 +1937,9 @@ msgstr "តែអក្សរ លេខ ចន្លោះ សញ្ញាដក
 msgid "Light"
 msgstr "ភ្លឺ"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "Link"
-msgstr "តំណ"
-
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "តំណ"
@@ -2026,6 +2041,7 @@ msgid "Members count"
 msgstr "ចំនួនសមាជិក"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "ម៉ឺនុយ"
 
@@ -2096,9 +2112,19 @@ msgstr "ថ្ងៃច័ន្ទ"
 msgid "Month"
 msgstr "ខែ"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "សកម្មភាពច្រើនទៀត"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "ជម្រើសច្រើនទៀត"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "ផ្លាស់ទីទៅ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2116,6 +2142,7 @@ msgstr "កំពុងផ្លាស់ទីទៅ {0}"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/components/layout/people-layout.tsx
 #: src/features/groups/group-dialog.tsx
 msgid "Name"
@@ -2132,8 +2159,12 @@ msgid "Name cannot contain < or > characters"
 msgstr "ឈ្មោះមិនអាចមានតួអក្សរ < ឬ >"
 
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-#: src/features/contacts/panel.tsx
 #: src/features/groups/group-dialog.tsx
+msgid "Name is required"
+msgstr "តម្រូវឱ្យបញ្ចូលឈ្មោះ"
+
+#: src/features/contacts/panel.tsx
+msgctxt "person"
 msgid "Name is required"
 msgstr "តម្រូវឱ្យបញ្ចូលឈ្មោះ"
 
@@ -2291,10 +2322,6 @@ msgstr "គ្មានលទ្ធផលសម្រាប់ \"{search}\""
 msgid "No results found"
 msgstr "រកមិនឃើញលទ្ធផល"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "រកមិនឃើញលទ្ធផល។"
-
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "No time zone found."
 msgstr "រកមិនឃើញតំបន់ពេលវេលា។"
@@ -2319,6 +2346,7 @@ msgstr "មិនមានការមើល"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2388,10 +2416,6 @@ msgctxt "item number"
 msgid "Number"
 msgstr "លេខ"
 
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "បើក"
-
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
 msgstr "អូ! រកមិនឃើញទំព័រ!"
@@ -2404,7 +2428,6 @@ msgstr "បើកសកម្មភាព"
 msgid "Open menu"
 msgstr "បើកម៉ឺនុយ"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "បើកការរុករក"
@@ -2435,6 +2458,11 @@ msgstr "ឈ្មោះជម្រើស"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Options"
 msgstr "ជម្រើស"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "ទឹកក្រូច"
 
 #: src/features/contacts/panel.tsx
 msgid "Organisation"
@@ -2498,6 +2526,11 @@ msgstr "កំពុងរង់ចាំ"
 #: src/components/layout/people-layout.tsx
 msgid "People"
 msgstr "មនុស្ស"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ផ្កាឈូក"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2583,6 +2616,10 @@ msgid "Profile saved"
 msgstr "បានរក្សាទុកប្រវត្តិរូប"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "បានកំណត់ការសួរឡើងវិញទៅលំនាំដើម"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "បានរក្សាទុកការសួរ"
 
@@ -2631,6 +2668,11 @@ msgstr "ការថតបានបរាជ័យ។ សូមព្យាយ�
 msgid "Recording produced no audio"
 msgstr "ការថតគ្មានសំឡេងទេ"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "ក្រហម"
+
 #: ../../../lib/web/src/components/layout/authenticated-layout.tsx
 msgid "Redirecting to login."
 msgstr "កំពុងបញ្ជូនបន្តទៅការចូល។"
@@ -2676,6 +2718,7 @@ msgstr "ការរំលឹក"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/contacts/panel.tsx
@@ -2688,14 +2731,7 @@ msgstr "យកចេញ"
 msgid "Remove {0}"
 msgstr "យក {0} ចេញ"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "យកតម្រង {0} ចេញ"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2750,6 +2786,7 @@ msgstr "យកមុខតំណែងចេញ"
 msgid "Remove link"
 msgstr "លុបតំណ"
 
+#: ../../../lib/web/src/components/member-list.tsx
 #: src/features/groups/group-detail.tsx
 #: src/features/groups/group-detail.tsx
 msgid "Remove member"
@@ -2821,10 +2858,11 @@ msgstr "ធ្វើឡើងវិញ"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply"
 msgstr "ឆ្លើយតប"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "ឆ្លើយតបទៅ {0}"
@@ -2879,12 +2917,9 @@ msgid "RSS access revoked"
 msgstr "បានដកហូតការចូលប្រើ RSS"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 msgid "RSS feed"
 msgstr "មតិព័ត៌មាន RSS"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-msgid "RSS URL copied to clipboard"
-msgstr "បានចម្លង RSS URL ទៅ ក្ដារតម្បៀតខ្ទាស់"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Saturday"
@@ -2935,12 +2970,10 @@ msgstr "កំពុងរក្សាទុក..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/contacts/index.tsx
 #: src/features/contacts/merge-dialog.tsx
 #: src/features/invitations/index.tsx
@@ -3092,6 +3125,7 @@ msgstr "ការកំណត់"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "ចែករំលែក"
 
@@ -3132,6 +3166,11 @@ msgstr "កំពុងចេញ..."
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Single line of text only"
 msgstr "តែបន្ទាត់អត្ថបទតែមួយប៉ុណ្ណោះ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "ប្រផេះថ្មរអិល"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
@@ -3240,6 +3279,11 @@ msgstr "ស្លាកត្រូវមានយ៉ាងច្រើន 50 �
 msgid "Tags"
 msgstr "ស្លាក"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "បៃតងខៀវ"
+
 #: src/features/contacts/panel.tsx
 msgid "Telephone"
 msgstr "ទូរសព្ទ"
@@ -3339,13 +3383,6 @@ msgstr "ទៅ"
 msgid "Toggle section"
 msgstr "បិទ/បើកផ្នែក"
 
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "ប្តូររបារចំហៀង"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
 msgstr "បិទ/បើកជម្រើសទិដ្ឋភាព"
@@ -3403,10 +3440,6 @@ msgctxt "kind"
 msgid "Type"
 msgstr "ប្រភេទ"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "វាយពាក្យបញ្ជា ឬស្វែងរក"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "វាយសារ"
@@ -3454,9 +3487,10 @@ msgstr "សហរដ្ឋអាមេរិក"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3573,6 +3607,11 @@ msgstr "មើល និងកែសម្រួលព័ត៌មានលម�
 msgid "View controls"
 msgstr "ការគ្រប់គ្រងទិដ្ឋភាព"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "ស្វាយ"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "កម្មវិធីរុករកនេះមិនគាំទ្រការថតសំឡេងទេ"
@@ -3583,7 +3622,6 @@ msgid "Watch"
 msgstr "មើល"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "បានមើល"
 
@@ -3599,6 +3637,11 @@ msgstr "យើងបានផ្ញើលេខកូដផ្ទៀងផ្ទ
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Wednesday"
 msgstr "ថ្ងៃពុធ"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "ស"
 
 #: src/features/contacts/fields.tsx
 msgctxt "contact type"

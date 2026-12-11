@@ -2,19 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { Trans } from '@lingui/react/macro'
 import {
   EntityAvatar,
   EntityBanner,
   markdownUrlTransform,
   providerName,
-  shellNavigateExternal,
-  useFormat,
 } from '@mochi/web'
-import { FileText, MessageSquare } from 'lucide-react'
 import Markdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import type { ProfileAccount, ProfileHistory } from '@/api/types/person'
+import type { ProfileAccount } from '@/api/types/person'
 import { profileLink } from '@/lib/profile-link'
 
 // A profile is written by the person being viewed, including strangers and
@@ -28,7 +24,6 @@ interface ProfileViewProps {
   avatarUrl: string | null
   bannerUrl: string | null
   accounts?: ProfileAccount[]
-  history?: ProfileHistory[]
   // What the viewer can do with the person, beside their name.
   action?: React.ReactNode
 }
@@ -40,7 +35,6 @@ export function ProfileView({
   avatarUrl,
   bannerUrl,
   accounts = [],
-  history = [],
   action,
 }: ProfileViewProps) {
   const styleVars = accent
@@ -87,76 +81,6 @@ export function ProfileView({
           </Markdown>
         </div>
       )}
-      {history.length > 0 && <ProfileHistoryList history={history} />}
     </div>
-  )
-}
-
-// A history entry's place in forums, or null where its parts are not ids. The
-// entry is written by the person's own server, so a part holding a slash or
-// dots would steer the link to any page of this site instead.
-const HISTORY_PART = /^[A-Za-z0-9_-]{1,128}$/
-
-function historyUrl(item: ProfileHistory): string | null {
-  const forum = item.fingerprint || item.forum
-  if (!HISTORY_PART.test(forum ?? '') || !HISTORY_PART.test(item.post ?? ''))
-    return null
-  return `/forums/${forum}/${item.post}`
-}
-
-// The person's newest posts and comments in forums, each opening in forums.
-function ProfileHistoryList({ history }: { history: ProfileHistory[] }) {
-  const { formatTimestamp } = useFormat()
-  return (
-    <section className='p-4' data-testid='profile-history'>
-      <h2 className='text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase'>
-        <Trans>Forums</Trans>
-      </h2>
-      <ul className='space-y-1'>
-        {history.map((item) => {
-          const url = historyUrl(item)
-          const content = (
-            <>
-              {item.kind === 'post' ? (
-                <FileText className='text-muted-foreground mt-0.5 size-4 shrink-0' />
-              ) : (
-                <MessageSquare className='text-muted-foreground mt-0.5 size-4 shrink-0' />
-              )}
-              <span className='min-w-0 flex-1'>
-                <span className='block truncate text-sm font-medium'>
-                  {item.title}
-                </span>
-                {item.kind === 'comment' && item.body && (
-                  <span className='text-muted-foreground line-clamp-2 block text-sm'>
-                    {item.body}
-                  </span>
-                )}
-                <span className='text-muted-foreground block text-xs'>
-                  {item.forum_name} · {formatTimestamp(item.created)}
-                </span>
-              </span>
-            </>
-          )
-          return (
-            <li key={`${item.kind}:${item.id}`}>
-              {url ? (
-                <a
-                  href={url}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    shellNavigateExternal(url)
-                  }}
-                  className='hover:bg-hover flex gap-3 rounded-lg p-2'
-                >
-                  {content}
-                </a>
-              ) : (
-                <div className='flex gap-3 rounded-lg p-2'>{content}</div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </section>
   )
 }

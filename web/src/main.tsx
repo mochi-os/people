@@ -12,6 +12,9 @@ import {
   ThemeProvider,
   createQueryClient,
   getAppBasepath,
+  getDomainEntity,
+  initShellBridge,
+  onShellMessage,
   I18nProvider,
   startRoutePrefetch,
   RouteError,
@@ -187,45 +190,94 @@ const queryClient = createQueryClient()
 // A route without its own errorComponent gets no boundary at all, so a page
 // error climbed to __root and replaced the sidebar along with it. The default
 // gives every route its own boundary, so the error stays in the content pane.
-const router = createRouter({
-  routeTree,
-  context: { queryClient },
-  // The fingerprint stays out of the basepath: a person's page is the
-  // $personId route, as a repository's is.
-  basepath: getAppBasepath(),
-  defaultPreload: false,
-  defaultErrorComponent: RouteError,
-})
-
-// Fetch page code on hover, press or focus; never route data
-startRoutePrefetch(router)
+function routerCreate() {
+  return createRouter({
+    routeTree,
+    context: { queryClient },
+    // The fingerprint stays out of the basepath: a person's page is the
+    // $personId route, as a repository's is.
+    basepath: getAppBasepath(),
+    defaultPreload: false,
+    defaultErrorComponent: RouteError,
+  })
+}
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {
   interface Register {
-    router: typeof router
+    router: ReturnType<typeof routerCreate>
   }
 }
 
-// Initialize auth state from cookie on app start BEFORE router loads
-// In shell mode, auth is initialized asynchronously via postMessage in _authenticated/route.tsx
-if (!isInShell()) {
-  useAuthStore.getState().initialize()
+// What a router and its pages take from the domain route as they are made:
+// the basepath, and the entity the route names, which the layout and the
+// index read to tell a host routed to a person from the app's own path.
+function routing(): string {
+  return getAppBasepath() + ' ' + (getDomainEntity()?.id ?? '')
 }
 
-// Render the app
-const rootElement = document.getElementById('root')!
-if (!rootElement.innerHTML) {
+async function start() {
+  // In the shell the frame's document carries no routing metas: the domain
+  // route arrives with the shell's init message. The basepath is read once,
+  // as the router is made, so the router waits for it; a basepath read before
+  // takes the frame's first segment for the app's path, and on a routed host
+  // routes `/profile` as the routed person's page. Every page waits for the
+  // same message to sign in.
+  if (isInShell()) {
+    await initShellBridge()
+  } else {
+    // Initialize auth state from cookie on app start BEFORE router loads.
+    // In the shell, _authenticated/route.tsx initializes it from the init.
+    useAuthStore.getState().initialize()
+  }
+
+  let router = routerCreate()
+  let made = routing()
+
+  // Fetch page code on hover, press or focus; never route data
+  let stop = startRoutePrefetch(router)
+
+  // Render the app
+  const rootElement = document.getElementById('root')!
+  if (rootElement.innerHTML) return
   const root = ReactDOM.createRoot(rootElement)
-  root.render(
-    <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <I18nProvider catalogs={catalogs}>
-          <ThemeProvider>
-            <RouterProvider router={router} />
-          </ThemeProvider>
-        </I18nProvider>
-      </QueryClientProvider>
-    </StrictMode>
-  )
+  // A router made again is mounted afresh, its pages with it.
+  let generation = 0
+  const render = () =>
+    root.render(
+      <StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <I18nProvider catalogs={catalogs}>
+            <ThemeProvider>
+              <RouterProvider key={generation} router={router} />
+            </ThemeProvider>
+          </I18nProvider>
+        </QueryClientProvider>
+      </StrictMode>
+    )
+  render()
+
+  // The bridge stops waiting for the init after five seconds, and the shell
+  // may still send it later. A router made without it has the frame's first
+  // segment for its basepath, and its pages no routed entity, so on a routed
+  // host they answer for the wrong person: once the init has come, a router
+  // made from what it gives replaces it, and what was fetched before, asked
+  // without the route, is let go. The bridge takes the init in after this
+  // listener hears it, so the routing is read a turn later.
+  if (!isInShell()) return
+  onShellMessage((message) => {
+    if (message.type !== 'init') return
+    window.setTimeout(() => {
+      if (routing() === made) return
+      stop()
+      router = routerCreate()
+      made = routing()
+      stop = startRoutePrefetch(router)
+      queryClient.clear()
+      generation += 1
+      render()
+    })
+  })
 }
+
+void start()

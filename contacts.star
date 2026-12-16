@@ -197,10 +197,9 @@ def invites_sent(identity):
 
 # devices_sync(): tell the user's phones their contacts changed, so the Mochi
 # app syncs now rather than at its next scheduled sync. Core merges a burst into
-# one push; a core that predates the call leaves it to the schedule.
+# one push.
 def devices_sync():
-	if hasattr(mochi.account, "sync"):
-		mochi.account.sync("contacts")
+	mochi.account.sync("contacts")
 
 # book_touch(book, contact="", deleted=0): bump the book's version, the change
 # token DAV clients compare, and log the contact's change. One row per contact
@@ -2313,12 +2312,6 @@ def function_books_versions(context, identity):
 # Mochi's lookup knows each as. Earlier versions wrote Fediverse.
 HANDLE_NETWORKS = {"activitypub": "fediverse", "fediverse": "fediverse", "mastodon": "fediverse", "bluesky": "bluesky"}
 
-# How many handles one call to the handles service looks up on the networks
-# on a core without mochi.account.known: each lookup waits on the handle's
-# host, so a book synced from a phone, some of its hosts slow or gone, held
-# the caller past its time limit.
-_HANDLE_LOOKUPS = 20
-
 def function_handles(context, identity):
 	"""The contacts with a handle on another network: each contact's id and
 	name, the handle, its network, and the person as the network shows them
@@ -2328,8 +2321,6 @@ def function_handles(context, identity):
 	background, and the next call shows them."""
 	if not identity:
 		return []
-	known = hasattr(mochi.account, "known")
-	lookups = 0
 	out = []
 	for row in contacts_rows(identity):
 		for p in card_decode(row["card"]):
@@ -2340,12 +2331,7 @@ def function_handles(context, identity):
 			if not handle or not network:
 				continue
 			entry = {"contact": row["id"], "name": row["name"] or row["directory"], "handle": handle, "network": network}
-			found = None
-			if known:
-				found = mochi.account.known(handle)
-			elif lookups < _HANDLE_LOOKUPS:
-				lookups += 1
-				found = mochi.account.resolve(handle)
+			found = mochi.account.known(handle)
 			if found:
 				entry["id"] = found.get("id", "")
 				entry["avatar"] = found.get("avatar", "")

@@ -49,6 +49,9 @@ export interface ContactFull extends Contact {
   // For each XMPP address on the card and each hosted XMPP account; only
   // contacts/get sends it.
   xmpp?: XmppContact[]
+  // Whether the user's invitation to the contact's person is out; only
+  // contacts/get sends it.
+  invited?: boolean
 }
 
 // A row of the invites table; it has no class or created column.

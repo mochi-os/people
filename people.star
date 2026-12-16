@@ -401,9 +401,21 @@ def action_group_get(a):
 
 	members = mochi.group.members(id)
 
-	# Enrich members with names. A person this server cannot name, or a group
-	# that no longer exists, gets an empty name for the client to label; a
-	# person also carries the fingerprint, which tells the owner who it is.
+	# The user's own contacts for the people in the group, read once: a
+	# private friend hosted elsewhere is in no directory and not on this
+	# server, so the contact the user added them by is the only name for them.
+	people = [m["member"] for m in members if m["type"] == "user"]
+	contacts = {}
+	for i in range(0, len(people), 200):
+		chunk = people[i:i + 200]
+		for row in mochi.db.rows("select person, name, directory from contacts where identity=? and person in (" + ", ".join(["?"] * len(chunk)) + ")", [a.user.identity.id] + chunk):
+			if row["name"] or row["directory"]:
+				contacts[row["person"]] = row["name"] or row["directory"]
+
+	# Enrich members with names. A person neither this server nor the user's
+	# contacts can name, or a group that no longer exists, gets an empty name
+	# for the client to label; a person also carries the fingerprint, which
+	# tells the owner who it is.
 	enriched_members = []
 	for member in members:
 		name = ""
@@ -413,7 +425,7 @@ def action_group_get(a):
 			# mochi.entity.name, not mochi.user.get - the latter is administrator-only
 			# and raises.
 			if mochi.text.valid(member_id, "entity"):
-				name = mochi.entity.name(member_id) or ""
+				name = mochi.entity.name(member_id) or contacts.get(member_id) or ""
 				fingerprint = mochi.entity.fingerprint(member_id)
 		elif member["type"] == "group":
 			g = mochi.group.get(member_id)

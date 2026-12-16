@@ -1983,7 +1983,7 @@ def function_dav_objects(context, identity, collection, names=None, start=None, 
 		rows = []
 		for i in range(0, len(wanted), 200):
 			chunk = wanted[i:i + 200]
-			rows.extend(mochi.db.rows("select * from contacts where identity=? and book=? and slug in (" + ", ".join(["?"] * len(chunk)) + ")", identity, book["id"], chunk))
+			rows.extend(mochi.db.rows("select * from contacts where identity=? and book=? and slug in (" + ", ".join(["?"] * len(chunk)) + ")", [identity, book["id"]] + chunk))
 	elif offset != None:
 		rows = mochi.db.rows("select * from contacts where identity=? and book=? order by created, id limit ? offset ?", identity, book["id"], limit or 100, offset)
 	else:

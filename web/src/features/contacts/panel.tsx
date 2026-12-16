@@ -192,15 +192,15 @@ export function ContactPanel({
   const previewMutation = useMergePreviewMutation()
   const inviteMutation = useInviteFriendMutation()
   const removeFriendMutation = useRemoveFriendMutation()
+  // Every contact: the name the list holds until the card arrives, and the
+  // ones a merge may absorb.
+  const { data: contactsData } = useContactsQuery()
 
   // The friend switch shows the handshake: a friend, an invitation the other
-  // side has not answered, or neither. A pending invitation is known only
-  // from the sent list, since the row's flag flips on accept.
-  const { data: contactsData } = useContactsQuery()
-  const invited = Boolean(
-    contact?.person &&
-    contactsData?.sent.some((invite) => invite.id === contact.person)
-  )
+  // side has not answered, or neither. The invitation comes with the contact
+  // itself, which a switch's change waits to read again, so the switch never
+  // goes back to where it was while a slower list is still on its way.
+  const invited = Boolean(contact?.person && contact.invited)
   const friendState = contact?.friend ? 'friend' : invited ? 'invited' : 'none'
   // Where a switch was moved to while its change is on its way: it moves
   // when clicked, and shows what the server holds once the contact is read
@@ -1243,11 +1243,15 @@ const xmppSwitch = (entry: XmppContact) =>
 const xmppListed = (entry: XmppContact) =>
   entry.subscription === 'to' || entry.subscription === 'both' || entry.ask
 
-// A messaging address as an XMPP address, for comparing with a list's.
+// A messaging address as an XMPP address, for comparing with a list's: bare,
+// as the server reads it (xmpp_address), so a card's xmpp:name@host/phone or
+// ?message is the name@host the list names.
 const xmppAddress = (value: string) =>
   value
     .trim()
     .replace(/^xmpp:/i, '')
+    .split('?')[0]
+    .split('/')[0]
     .toLowerCase()
 
 // Where the card's saving stands, beside the header's actions.

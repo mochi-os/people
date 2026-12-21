@@ -91,6 +91,31 @@ describe('useUpdateContactMutation', () => {
       contact: saved,
     })
   })
+
+  // The friend switch reads the invitation from the contact; a save's answer
+  // does not carry it, so the switch does not drop to off until the contact
+  // is read again.
+  it('keeps whether an invitation is out across a save, which does not answer it', async () => {
+    const saved = stored('s1', 'Survivor renamed', 'e4')
+    api.update.mockResolvedValue({ contact: saved })
+    const { queryClient, wrapper } = setup()
+    queryClient.setQueryData(['contacts', 's1'], {
+      contact: { ...stored('s1', 'Survivor', 'e1'), invited: true },
+    })
+    const { result } = renderHook(() => useUpdateContactMutation(), {
+      wrapper,
+    })
+    await act(async () => {
+      await result.current.mutateAsync({
+        contact: 's1',
+        etag: 'e1',
+        properties: card('Survivor renamed'),
+      })
+    })
+    expect(queryClient.getQueryData(['contacts', 's1'])).toEqual({
+      contact: { ...saved, invited: true },
+    })
+  })
 })
 
 // A friend's photo is a fetch from their server, five seconds when it is

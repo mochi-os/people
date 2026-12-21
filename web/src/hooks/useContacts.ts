@@ -193,10 +193,14 @@ export const useUpdateContactMutation = (
     onSuccess: (data, variables, context, mutation) => {
       invalidate()
       // The contact as saved, so the editor next opened on it starts from
-      // this card rather than the one kept from before the save.
+      // this card rather than the one kept from before the save. A save does
+      // not answer whether an invitation is out, so the last read's answer
+      // stays until the contact is read again.
       queryClient.setQueryData<GetContactResponse>(
         contactKeys.one(data.contact.id),
-        { contact: data.contact }
+        (previous) => ({
+          contact: { ...data.contact, invited: previous?.contact.invited },
+        })
       )
       queryClient.invalidateQueries({
         queryKey: contactKeys.one(variables.contact),

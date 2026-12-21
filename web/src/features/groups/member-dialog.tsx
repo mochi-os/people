@@ -34,6 +34,7 @@ import {
   useSearchLocalUsersQuery,
 } from '@/hooks/useContacts'
 import { useAddGroupMemberMutation, useGroupsQuery } from '@/hooks/useGroups'
+import { searchMatches } from '@/lib/search'
 
 interface MemberDialogProps {
   open: boolean
@@ -126,15 +127,17 @@ export function MemberDialog({
     const found = new Map(
       (searchResults?.results ?? []).map((user) => [user.id, user])
     )
-    const wanted = debouncedSearch.trim().toLocaleLowerCase()
-    if (wanted) {
+    // Matched as the contacts list matches: on the user's label and the
+    // directory's name, either case and accent.
+    if (debouncedSearch.trim()) {
       for (const contact of contacts ?? []) {
         const name = contact.name || contact.directory
         if (
           contact.friend &&
           contact.person &&
           !found.has(contact.person) &&
-          name.toLocaleLowerCase().includes(wanted)
+          (searchMatches(contact.name, debouncedSearch) ||
+            searchMatches(contact.directory, debouncedSearch))
         ) {
           found.set(contact.person, { id: contact.person, name })
         }

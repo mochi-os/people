@@ -13,9 +13,7 @@ import {
 } from '@mochi/web'
 import { personApi } from '@/api/person'
 import type { PersonInformation } from '@/api/types/person'
-
-const informationKey = (person: string) =>
-  ['person', 'information', person] as const
+import { informationKey, personInformationQuery } from '@/lib/queries'
 
 export function useMyIdentity(): string {
   const identity = useAuthStore((s) => s.identity)
@@ -29,11 +27,7 @@ export function useMyIdentity(): string {
 }
 
 export function usePersonInformationQuery(person: string) {
-  return useQuery({
-    queryKey: informationKey(person),
-    queryFn: () => personApi.getInformation(person),
-    enabled: Boolean(person),
-  })
+  return useQuery(personInformationQuery(person))
 }
 
 export function useSetProfileMutation(person: string) {

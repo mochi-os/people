@@ -62,6 +62,7 @@ import {
   useSetProfileMutation,
   useUploadImageMutation,
 } from '@/hooks/usePerson'
+import { preloadProfileMarkdown } from './profile-markdown'
 import { ProfileView } from './profile-view'
 
 const ACCENT_PATTERN = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
@@ -77,6 +78,9 @@ export function Profile() {
   const identity = useMyIdentity()
   const { data, isLoading, error, refetch } =
     usePersonInformationQuery(identity)
+
+  // The bio's markdown packages come alongside the profile, not after it
+  useEffect(preloadProfileMarkdown, [])
 
   if (!identity) {
     return (

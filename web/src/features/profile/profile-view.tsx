@@ -2,20 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import {
-  EntityAvatar,
-  EntityBanner,
-  markdownUrlTransform,
-  providerName,
-} from '@mochi/web'
-import Markdown, { defaultUrlTransform } from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import { EntityAvatar, EntityBanner, providerName } from '@mochi/web'
 import type { ProfileAccount } from '@/api/types/person'
 import { profileLink } from '@/lib/profile-link'
-
-// A profile is written by the person being viewed, including strangers and
-// anonymous readers of the public page, so its images stay on this origin.
-const urlTransform = markdownUrlTransform(defaultUrlTransform)
+import { ProfileMarkdown } from './profile-markdown'
 
 interface ProfileViewProps {
   name: string
@@ -76,9 +66,7 @@ export function ProfileView({
       )}
       {profile && (
         <div className='markdown-body p-4 text-sm leading-relaxed'>
-          <Markdown remarkPlugins={[remarkGfm]} urlTransform={urlTransform}>
-            {profile}
-          </Markdown>
+          <ProfileMarkdown>{profile}</ProfileMarkdown>
         </div>
       )}
     </div>

@@ -16,13 +16,14 @@ import {
 import { Check, Send } from 'lucide-react'
 import { personAsset } from '@/api/endpoints'
 import type { PersonInformation } from '@/api/types/person'
+import { connection } from '@/lib/profile'
 import {
   useAcceptFriendMutation,
   useInviteFriendMutation,
   useStandingQuery,
 } from '@/hooks/useContacts'
 import { useMyIdentity, usePersonInformationQuery } from '@/hooks/usePerson'
-import { connection } from '@/lib/profile'
+import { preloadProfileMarkdown } from './profile-markdown'
 import { ProfileView } from './profile-view'
 
 function PublicProfileSkeleton() {
@@ -126,6 +127,9 @@ export function PublicProfile({ fingerprint }: { fingerprint: string }) {
   const identity = useMyIdentity()
   const { data, isLoading, error, refetch } =
     usePersonInformationQuery(fingerprint)
+
+  // The bio's markdown packages come alongside the person, not after them
+  useEffect(preloadProfileMarkdown, [])
 
   usePageTitle(data?.name ?? t`Profile`)
 

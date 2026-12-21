@@ -963,6 +963,39 @@ describe('ContactPanel', () => {
       expect(field).toHaveValue('dave@example.com')
     })
 
+    // The list names an address bare, as the server reads a card's: an
+    // xmpp: value with a resource or a query is the same address.
+    for (const value of [
+      'xmpp:dave@example.org/phone',
+      'xmpp:Dave@example.org?message',
+    ]) {
+      const held = [card[0], { name: 'IMPP', params: {}, value }]
+
+      it(`asks nothing when a field is left on a card holding ${value}`, async () => {
+        queries.contact = loaded({
+          contact: { ...contact, card: held, xmpp: [listed] },
+        })
+        show('c1')
+        const field = screen.getByRole('textbox', {
+          name: 'Messaging address',
+        })
+        fireEvent.focusOut(field)
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        expect(question()).toBeUndefined()
+      })
+
+      it(`asks when ${value} is removed`, async () => {
+        queries.contact = loaded({
+          contact: { ...contact, card: held, xmpp: [listed] },
+        })
+        show('c1')
+        fireEvent.click(
+          screen.getByRole('button', { name: 'Remove messaging address' })
+        )
+        await waitFor(() => expect(question()).toBeDefined())
+      })
+    }
+
     it('asks about a changed address once', async () => {
       queries.contact = loaded({
         contact: { ...contact, card, xmpp: [listed] },
@@ -1048,13 +1081,47 @@ describe('ContactPanel', () => {
       mutations.invite.mutateAsync = vi
         .fn()
         .mockImplementation(() => new Promise((resolve) => (finish = resolve)))
-      queries.contact = loaded({ contact: { ...contact, person: 'p1' } })
+      const before = loaded({ contact: { ...contact, person: 'p1' } })
+      // The contact read again holds the invitation, whenever the list of
+      // every contact (here never) answers.
+      before.refetch.mockImplementation(async () => {
+        queries.contact = loaded({
+          contact: { ...contact, person: 'p1', invited: true },
+        })
+      })
+      queries.contact = before
       show('c1')
       const toggle = screen.getByRole('switch', { name: 'Mochi friend' })
       fireEvent.click(toggle)
       expect(toggle).toBeChecked()
       await act(async () => finish({}))
-      await waitFor(() => expect(toggle).not.toBeChecked())
+      await waitFor(() => expect(before.refetch).toHaveBeenCalled())
+      await act(async () => {})
+      expect(toggle).toBeChecked()
+      expect(screen.getByText('Invited')).toBeInTheDocument()
+    })
+
+    it('cancels an invitation the contact holds, and moves the switch off', async () => {
+      mutations.remove.mutateAsync = vi.fn().mockResolvedValue({})
+      const before = loaded({
+        contact: { ...contact, person: 'p1', invited: true },
+      })
+      before.refetch.mockImplementation(async () => {
+        queries.contact = loaded({ contact: { ...contact, person: 'p1' } })
+      })
+      queries.contact = before
+      show('c1')
+      const toggle = screen.getByRole('switch', { name: 'Mochi friend' })
+      expect(toggle).toBeChecked()
+      fireEvent.click(toggle)
+      await waitFor(() =>
+        expect(mutations.remove.mutateAsync).toHaveBeenCalledWith({
+          person: 'p1',
+        })
+      )
+      await waitFor(() => expect(before.refetch).toHaveBeenCalled())
+      await act(async () => {})
+      expect(toggle).not.toBeChecked()
     })
   })
 

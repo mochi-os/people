@@ -132,6 +132,30 @@ describe('MemberDialog', () => {
     expect(names).toEqual(['Abe', 'Ada', 'Alma'])
   })
 
+  // As the contacts list finds them: by the directory's name as well as the
+  // user's label, and without the accents typed.
+  it('offers a friend by their directory name and with accents folded', async () => {
+    state.results = []
+    state.contacts = [
+      { id: 'c1', person: 'p1', friend: true, name: 'Mum', directory: 'Jane' },
+      { id: 'c2', person: 'p2', friend: true, name: 'José', directory: '' },
+      { id: 'c3', person: 'p3', friend: true, name: 'Bob', directory: '' },
+    ]
+    show()
+    fireEvent.change(screen.getByLabelText('Search users'), {
+      target: { value: 'jose' },
+    })
+    await screen.findByText('José', {}, { timeout: 2000 })
+    fireEvent.change(screen.getByLabelText('Search users'), {
+      target: { value: 'JANE' },
+    })
+    await screen.findByText('Mum', {}, { timeout: 2000 })
+    const names = within(screen.getByRole('tabpanel'))
+      .getAllByRole('button')
+      .map((button) => button.textContent)
+    expect(names).toEqual(['Mum'])
+  })
+
   it('makes each found person a button that can be chosen from the keyboard', async () => {
     state.results = [{ id: 'p1', name: 'Ada' }]
     show()

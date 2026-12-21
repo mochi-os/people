@@ -14,9 +14,9 @@
 # (contacts.star's _SENDERS), "assets/lifetime", how long a relayed person's
 # asset is kept (asset_lifetime), and "fail/contact", which has contact_link's
 # look for the person's contact find none, as one racing an event's insert
-# does. default everywhere else, and on a core from before it.
+# does. default everywhere else.
 def development(name, default):
-	return mochi.development.value(name, default) if hasattr(mochi, "development") else default
+	return mochi.development.value(name, default)
 
 # decimal(value) -> bool: whether value is a non-empty ASCII decimal string.
 # This is what .isdigit() was reached for, but isdigit() also accepts Unicode
@@ -401,9 +401,21 @@ def action_group_get(a):
 
 	members = mochi.group.members(id)
 
-	# Enrich members with names. A person this server cannot name, or a group
-	# that no longer exists, gets an empty name for the client to label; a
-	# person also carries the fingerprint, which tells the owner who it is.
+	# The user's own contacts for the people in the group, read once: a
+	# private friend hosted elsewhere is in no directory and not on this
+	# server, so the contact the user added them by is the only name for them.
+	people = [m["member"] for m in members if m["type"] == "user"]
+	contacts = {}
+	for i in range(0, len(people), 200):
+		chunk = people[i:i + 200]
+		for row in mochi.db.rows("select person, name, directory from contacts where identity=? and person in (" + ", ".join(["?"] * len(chunk)) + ")", [a.user.identity.id] + chunk):
+			if row["name"] or row["directory"]:
+				contacts[row["person"]] = row["name"] or row["directory"]
+
+	# Enrich members with names. A person neither this server nor the user's
+	# contacts can name, or a group that no longer exists, gets an empty name
+	# for the client to label; a person also carries the fingerprint, which
+	# tells the owner who it is.
 	enriched_members = []
 	for member in members:
 		name = ""
@@ -413,7 +425,7 @@ def action_group_get(a):
 			# mochi.entity.name, not mochi.user.get - the latter is administrator-only
 			# and raises.
 			if mochi.text.valid(member_id, "entity"):
-				name = mochi.entity.name(member_id) or ""
+				name = mochi.entity.name(member_id) or contacts.get(member_id) or ""
 				fingerprint = mochi.entity.fingerprint(member_id)
 		elif member["type"] == "group":
 			g = mochi.group.get(member_id)
@@ -876,14 +888,54 @@ def action_information(a):
 	if type(id) != "string" or not mochi.text.valid(id, "entity") or (id != person and mochi.entity.fingerprint(id) != person):
 		a.error.label(502, "errors.person_unavailable")
 		return None
-	data = {key: value for key, value in answered.items()}
-	data["fingerprint"] = mochi.entity.fingerprint(id)
+	data = information_shape(answered, id)
+	if not data:
+		a.error.label(502, "errors.person_unavailable")
+		return None
 	# privacy never crosses the wire (see build_information), so the owner's own
 	# view reads it from the local entity instead.
 	if is_person_owner(a, person):
 		entity = get_person_entity(person) or {}
 		data["privacy"] = entity.get("privacy", "")
 	return {"data": data}
+
+# information_shape(answered, id) -> the information a person's server answered,
+# rebuilt field by field in build_information's shape, or None where it names
+# no person (a name that is no display name). Each field is the type the page
+# reads it as: text cut to the limit a local profile keeps, an image's stamp
+# or "", an accent only where it is a colour the setter accepts,
+# and each account with text fields and an address a profile links. Every other
+# key is dropped, so a server cannot break its person's page elsewhere.
+def information_shape(answered, id):
+	name = answered.get("name")
+	if type(name) != "string" or not mochi.text.valid(name, "display"):
+		return None
+	profile = answered.get("profile")
+	style = answered.get("style")
+	accent = style.get("accent") if type(style) == "dict" else None
+	accounts = []
+	listed = answered.get("accounts")
+	for account in (listed if type(listed) in ["list", "tuple"] else []):
+		if type(account) != "dict" or not profile_link(account.get("url")):
+			continue
+		shaped = {"url": account["url"]}
+		for key in ["type", "identifier", "name"]:
+			shaped[key] = account.get(key) if type(account.get(key)) == "string" else ""
+		accounts.append(shaped)
+	data = {
+		"id": id,
+		"fingerprint": mochi.entity.fingerprint(id),
+		"name": name,
+		"profile": mochi.text.cut(profile, _PROFILE_MAX) if type(profile) == "string" else "",
+		"style": {"accent": accent} if type(accent) == "string" and valid_hex_colour(accent) else {},
+		"accounts": accounts,
+	}
+	# An image slot holds its stamp, the time the image was set, as
+	# build_information writes it (slot_attachment), or "" where none is.
+	for slot in _IMAGE_SLOTS:
+		value = answered.get(slot)
+		data[slot] = value if type(value) == "string" and mochi.text.valid(value, "integer") else ""
+	return data
 
 def action_avatar(a):
 	return stream_person_asset(a, a.input("person"), "avatar")
@@ -896,10 +948,8 @@ def action_favicon(a):
 
 def profile_changed():
 	"""Tell the networks the person's profile changed, so the copies other
-	servers keep of their hosted accounts follow. A core without the call
-	leaves them as they were."""
-	if hasattr(mochi.account, "refresh"):
-		mochi.account.refresh()
+	servers keep of their hosted accounts follow."""
+	mochi.account.refresh()
 
 def set_image(a, slot):
 	person_id = a.input("person")
@@ -1079,7 +1129,14 @@ def event_information(e):
 	if not entity:
 		e.stream.write({"status": "404", "error": "Person not found"})  # i18n-ok: P2P frame to the requesting server, which shows no text
 		return
-	e.stream.write({"status": "200", "data": build_information(person_id, entity)})
+	data = build_information(person_id, entity)
+	# Fault point "fail/information": a JSON object of fields the answer
+	# carries in place of its own, as a hostile or broken server's may.
+	altered = json.decode(development("fail/information", "") or "{}", None)
+	if type(altered) == "dict":
+		data = dict(data)
+		data.update(altered)
+	e.stream.write({"status": "200", "data": data})
 
 def serve_image_event(e, slot, fallback_slot=""):
 	person_id = e.header("to")

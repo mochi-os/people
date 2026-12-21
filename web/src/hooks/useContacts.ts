@@ -13,9 +13,7 @@ import { useQueryWithError } from '@mochi/web'
 import {
   contactsApi,
   type CreateContactRequest,
-  type GetBooksResponse,
   type GetContactResponse,
-  type GetContactsResponse,
   type InvitePolicy,
   type MutationSuccessResponse,
   type PreferencesResponse,
@@ -25,18 +23,7 @@ import {
   type Standing,
   type UpdateContactRequest,
 } from '@/api/contacts'
-
-const contactKeys = {
-  all: () => ['contacts'] as const,
-  one: (contact: string) => ['contacts', contact] as const,
-  books: () => ['books'] as const,
-  search: (query: string) => ['contacts', 'search', query] as const,
-  networks: (query: string) => ['contacts', 'networks', query] as const,
-  // Under contacts, so every write that refetches the list refetches it too.
-  standing: (person: string) => ['contacts', 'standing', person] as const,
-  localUsers: (query: string) => ['users', 'search', query] as const,
-  preferences: () => ['people', 'preferences'] as const,
-}
+import { booksQuery, contactKeys, contactsQuery } from '@/lib/queries'
 
 // Every write can move a contact between books, change a book's count or end a
 // friendship, so both lists are refetched after any of them.
@@ -77,11 +64,8 @@ export const useContactsQuery = (
   options?: { enabled?: boolean }
 ) => {
   const { data, dataUpdatedAt, isLoading, isError, error, refetch } =
-    useQueryWithError<GetContactsResponse, Error>({
-      // The book is not part of the key: one query serves every book view, so
-      // the invitations badge and the book pages share a single request.
-      queryKey: contactKeys.all(),
-      queryFn: () => contactsApi.list(),
+    useQueryWithError({
+      ...contactsQuery(),
       enabled: options?.enabled ?? true,
     })
   useContactPhotos(dataUpdatedAt)
@@ -126,11 +110,7 @@ export const useMergePreviewMutation = () =>
   })
 
 export const useBooksQuery = (options?: { enabled?: boolean }) =>
-  useQuery<GetBooksResponse>({
-    queryKey: contactKeys.books(),
-    queryFn: () => contactsApi.listBooks(),
-    enabled: options?.enabled ?? true,
-  })
+  useQuery({ ...booksQuery(), enabled: options?.enabled ?? true })
 
 export const useSearchDirectoryQuery = (
   query: string,

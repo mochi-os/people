@@ -12,31 +12,16 @@ import {
   groupsApi,
   type AddGroupMemberRequest,
   type CreateGroupRequest,
-  type Group,
-  type GroupMember,
   type MutationSuccessResponse,
   type RemoveGroupMemberRequest,
   type UpdateGroupRequest,
 } from '@/api/groups'
-
-const groupKeys = {
-  all: () => ['groups'] as const,
-  detail: (id: string) => ['groups', id] as const,
-}
+import { groupKeys, groupQuery, groupsQuery } from '@/lib/queries'
 
 export const useGroupsQuery = (options?: { enabled?: boolean }) =>
-  useQuery<Group[]>({
-    queryKey: groupKeys.all(),
-    queryFn: () => groupsApi.list(),
-    enabled: options?.enabled ?? true,
-  })
+  useQuery({ ...groupsQuery(), enabled: options?.enabled ?? true })
 
-export const useGroupQuery = (id: string) =>
-  useQuery<{ group: Group; members: GroupMember[] }>({
-    queryKey: groupKeys.detail(id),
-    queryFn: () => groupsApi.get(id),
-    enabled: !!id,
-  })
+export const useGroupQuery = (id: string) => useQuery(groupQuery(id))
 
 export const useCreateGroupMutation = (
   options?: UseMutationOptions<
